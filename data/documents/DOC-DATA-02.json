@@ -1,0 +1,7 @@
+{
+  "category": "data",
+  "content": "Trước khi tạo Gold, hệ thống chạy các kiểm tra hợp đồng dữ liệu trên Silver: khóa duy nhất, giá trị thuộc miền hợp lệ, số tiền không âm, hạn mức không vượt trần phân khúc, khóa ngoại tồn tại. Nếu có vi phạm, Gold không được công bố và các dòng vi phạm được đưa vào khu cách ly (quarantine).",
+  "id": "DOC-DATA-02",
+  "min_role": "viewer",
+  "title": "Hợp đồng dữ liệu và kiểm tra chất lượng"
+}

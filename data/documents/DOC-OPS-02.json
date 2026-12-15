@@ -1,0 +1,7 @@
+{
+  "category": "ops",
+  "content": "Khi DAG thất bại ở bước contract_check, không thử lại. Người trực xem báo cáo vi phạm trong thư mục contracts, sửa dữ liệu nguồn rồi chờ lần chạy kế tiếp. Không chỉnh sửa trực tiếp Gold hoặc Silver.",
+  "id": "DOC-OPS-02",
+  "min_role": "analyst",
+  "title": "Quy trình xử lý sự cố pipeline"
+}

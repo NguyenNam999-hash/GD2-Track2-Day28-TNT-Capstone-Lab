@@ -1,0 +1,7 @@
+{
+  "category": "credit",
+  "content": "Khách hàng chỉ được đề nghị nâng hạn mức tín dụng khi đồng thời thỏa các điều kiện sau: (1) tài khoản ở trạng thái active; (2) có tối thiểu 5 đơn hàng đã thanh toán (paid) trong 90 ngày gần nhất; (3) không còn yêu cầu nâng hạn mức nào đang ở trạng thái submitted; (4) hạn mức sau khi nâng không vượt trần của phân khúc. Mỗi lần nâng tối đa 20% so với hạn mức hiện tại.",
+  "id": "DOC-CREDIT-01",
+  "min_role": "viewer",
+  "title": "Điều kiện nâng hạn mức tín dụng"
+}

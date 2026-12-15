@@ -1,0 +1,7 @@
+{
+  "category": "ops",
+  "content": "Khi nghi ngờ lộ khóa hoặc truy cập trái phép, quản trị viên thu hồi virtual key trên cổng LLM, xoay vòng JWT_SECRET và các token nội bộ, rồi khởi động lại toàn bộ dịch vụ. Tài liệu này chỉ dành cho admin.",
+  "id": "DOC-OPS-05",
+  "min_role": "admin",
+  "title": "Quy trình khẩn cấp dành cho quản trị viên"
+}

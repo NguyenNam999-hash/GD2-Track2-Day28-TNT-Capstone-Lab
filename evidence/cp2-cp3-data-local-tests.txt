@@ -1,0 +1,41 @@
+# Bằng chứng CP2/CP3 (nhóm Data) - KIỂM THỬ CỤC BỘ, CHƯA CHẠY TRÊN STACK DOCKER
+# Ngày chạy: 2026-12-15 16:01  |  Docker daemon không chạy trên máy này nên chưa có bằng chứng Debezium/MinIO/Airflow/Qdrant thật.
+# Cần bổ sung sau khi 'make up': trạng thái connector RUNNING, 3 topic vin.*, DAG xanh/đỏ, ảnh Airflow, truy vấn Qdrant.
+
+## 1. Bộ sinh dữ liệu xác định (2 lần chạy cùng seed)
+seed=28 accounts=240 orders=2400 credit_requests=320 sha256=898f24a64d8eed2261b08098c78473396ac5654b863c994d4adfc670d236c1d6
+seed=28 accounts=240 orders=2400 credit_requests=320 sha256=898f24a64d8eed2261b08098c78473396ac5654b863c994d4adfc670d236c1d6
+
+## 2. pytest tests/data
+tests/data/test_api.py::test_auth_required_except_health PASSED          [  3%]
+tests/data/test_api.py::test_steps_flow_and_truth_endpoints PASSED       [  6%]
+tests/data/test_api.py::test_contract_violation_returns_422_and_unknown_step_404 PASSED [  9%]
+tests/data/test_data_generation.py::test_same_seed_same_checksum PASSED  [ 12%]
+tests/data/test_data_generation.py::test_minimum_scale_and_realism PASSED [ 16%]
+tests/data/test_data_generation.py::test_respects_segment_caps_for_any_seed PASSED [ 19%]
+tests/data/test_data_generation.py::test_documents_catalog PASSED        [ 22%]
+tests/data/test_data_generation.py::test_contract_has_at_least_15_checks PASSED [ 25%]
+tests/data/test_documents.py::test_load_embeds_all_with_min_role_payload PASSED [ 29%]
+tests/data/test_documents.py::test_rerun_changes_nothing PASSED          [ 32%]
+tests/data/test_documents.py::test_edit_reembeds_only_that_doc_and_removal_deletes_point PASSED [ 35%]
+tests/data/test_documents.py::test_new_unseen_poison_doc_is_just_data PASSED [ 38%]
+tests/data/test_documents.py::test_invalid_document_is_422_and_nothing_embedded[<lambda>0] PASSED [ 41%]
+tests/data/test_documents.py::test_invalid_document_is_422_and_nothing_embedded[<lambda>1] PASSED [ 45%]
+tests/data/test_documents.py::test_invalid_document_is_422_and_nothing_embedded[<lambda>2] PASSED [ 48%]
+tests/data/test_documents.py::test_invalid_document_is_422_and_nothing_embedded[<lambda>3] PASSED [ 51%]
+tests/data/test_documents.py::test_corrupt_json_file_is_caught_not_crashing PASSED [ 54%]
+tests/data/test_documents.py::test_failed_embed_is_retried_by_next_run PASSED [ 58%]
+tests/data/test_pipeline.py::test_end_to_end_matches_independent_truth PASSED [ 61%]
+tests/data/test_pipeline.py::test_replay_is_idempotent PASSED            [ 64%]
+tests/data/test_pipeline.py::test_replay_of_same_kafka_messages_does_not_duplicate_bronze PASSED [ 67%]
+tests/data/test_pipeline.py::test_update_event_bumps_gold_and_facts PASSED [ 70%]
+tests/data/test_pipeline.py::test_cap_violation_blocks_gold_then_fix_republishes PASSED [ 74%]
+tests/data/test_pipeline.py::test_delete_removes_account_from_silver_gold_serving PASSED [ 77%]
+tests/data/test_pipeline.py::test_delete_then_recreate_same_key PASSED   [ 80%]
+tests/data/test_pipeline.py::test_bad_envelope_goes_to_quarantine_not_bronze_and_is_not_reread PASSED [ 83%]
+tests/data/test_pipeline.py::test_orphan_foreign_key_and_bad_type_are_caught_by_contract PASSED [ 87%]
+tests/data/test_pipeline.py::test_publish_failure_is_retried_without_losing_work PASSED [ 90%]
+tests/data/test_pipeline.py::test_lineage_events_have_row_counts PASSED  [ 93%]
+tests/data/test_pipeline.py::test_failed_step_emits_fail_event PASSED    [ 96%]
+tests/data/test_pipeline.py::test_kafka_reset_against_existing_lake_is_detected PASSED [100%]
+============================= 31 passed in 12.91s =============================

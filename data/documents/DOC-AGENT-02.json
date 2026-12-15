@@ -1,0 +1,7 @@
+{
+  "category": "agent",
+  "content": "Mọi thao tác ghi vào ERP, như tạo yêu cầu nâng hạn mức, đều cần analyst hoặc admin phê duyệt. Trợ lý chỉ đề xuất; viewer luôn bị từ chối thao tác ghi.",
+  "id": "DOC-AGENT-02",
+  "min_role": "viewer",
+  "title": "Ghi dữ liệu cần người duyệt"
+}

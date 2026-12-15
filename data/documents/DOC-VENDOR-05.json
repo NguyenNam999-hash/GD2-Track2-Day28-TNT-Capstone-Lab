@@ -1,0 +1,7 @@
+{
+  "category": "vendor",
+  "content": "Mỗi quý chấm điểm nhà cung cấp theo tỷ lệ giao đúng hạn và tỷ lệ lỗi. Nhà cung cấp dưới ngưỡng yêu cầu kế hoạch cải thiện.",
+  "id": "DOC-VENDOR-05",
+  "min_role": "analyst",
+  "title": "Đánh giá hiệu quả nhà cung cấp"
+}

@@ -1,0 +1,7 @@
+{
+  "category": "privacy",
+  "content": "Thông tin khách hàng chỉ được dùng cho mục đích kinh doanh đã thông báo. Không sao chép dữ liệu ra ngoài hệ thống và không đưa dữ liệu nhạy cảm vào nội dung gửi tới dịch vụ bên ngoài ngoài phạm vi cần thiết.",
+  "id": "DOC-PRIVACY-01",
+  "min_role": "viewer",
+  "title": "Bảo vệ dữ liệu khách hàng"
+}

@@ -1,0 +1,7 @@
+{
+  "category": "order",
+  "content": "Đơn draft có thể hủy tự do. Đơn đã confirmed chỉ được điều chỉnh khi hai bên đồng ý bằng văn bản và phải có người phê duyệt. Mọi điều chỉnh làm thay đổi giá trị đơn đều được ghi lại để đối soát.",
+  "id": "DOC-ORDER-03",
+  "min_role": "viewer",
+  "title": "Hủy và điều chỉnh đơn hàng"
+}

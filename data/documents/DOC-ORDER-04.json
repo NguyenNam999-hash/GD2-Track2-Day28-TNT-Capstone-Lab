@@ -1,0 +1,7 @@
+{
+  "category": "order",
+  "content": "Đơn có giá trị vượt 3 lần mức trung bình của khách trong 6 tháng, hoặc nhiều đơn lớn tạo trong cùng một ngày, sẽ được gắn cờ để analyst rà soát. Chỉ analyst trở lên được xem chi tiết các cờ cảnh báo.",
+  "id": "DOC-ORDER-04",
+  "min_role": "analyst",
+  "title": "Cảnh báo giao dịch bất thường"
+}

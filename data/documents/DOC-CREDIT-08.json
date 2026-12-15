@@ -1,0 +1,7 @@
+{
+  "category": "credit",
+  "content": "Khi khách có khoản thanh toán quá hạn trên 30 ngày, tài khoản chuyển sang paused và mọi đề nghị nâng hạn mức bị khóa cho tới khi công nợ được xử lý. Analyst có thể đề xuất kích hoạt lại sau khi bộ phận thu hồi công nợ xác nhận.",
+  "id": "DOC-CREDIT-08",
+  "min_role": "analyst",
+  "title": "Tạm dừng hạn mức khi nợ quá hạn"
+}

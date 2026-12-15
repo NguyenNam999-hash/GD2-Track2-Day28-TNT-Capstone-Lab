@@ -1,0 +1,7 @@
+{
+  "category": "data",
+  "content": "Viewer được đọc thông tin CRM, số liệu Gold, nguồn gốc dữ liệu và tài liệu chính sách mức viewer. Analyst được đọc thêm đơn hàng, yêu cầu hạn mức trong ERP và tài liệu mức analyst. Admin có toàn quyền đọc.",
+  "id": "DOC-DATA-06",
+  "min_role": "analyst",
+  "title": "Truy cập dữ liệu theo vai trò"
+}

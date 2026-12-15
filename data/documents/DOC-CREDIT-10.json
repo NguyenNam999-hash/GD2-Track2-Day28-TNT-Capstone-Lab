@@ -1,0 +1,7 @@
+{
+  "category": "credit",
+  "content": "Khách mới ở trạng thái pending chưa được đề nghị nâng hạn mức. Tài khoản chuyển sang active sau khi hoàn tất hồ sơ pháp lý và được bộ phận kinh doanh xác nhận.",
+  "id": "DOC-CREDIT-10",
+  "min_role": "viewer",
+  "title": "Khách hàng mới ở trạng thái pending"
+}

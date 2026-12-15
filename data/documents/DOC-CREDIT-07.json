@@ -1,0 +1,7 @@
+{
+  "category": "credit",
+  "content": "Khi yêu cầu bị từ chối, hệ thống không ghi bản ghi vào ERP và người đề nghị được thông báo lý do. Khách có thể nộp lại đề nghị mới với khóa idempotency khác sau khi bổ sung điều kiện còn thiếu.",
+  "id": "DOC-CREDIT-07",
+  "min_role": "viewer",
+  "title": "Xử lý yêu cầu bị từ chối"
+}

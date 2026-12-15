@@ -1,0 +1,55 @@
+# Hợp đồng dữ liệu cho tài liệu chính sách (silver_documents). Cùng quy ước với silver.yaml:
+# `violations` chọn ra các dòng vi phạm; có vi phạm -> docs_contract trả HTTP 422, không nạp Qdrant.
+apiVersion: v3.0.0
+kind: DataContract
+id: vin-day28-documents
+name: Tài liệu chính sách
+version: 1.0.0
+status: active
+datasets:
+  - name: documents
+    view: silver_documents
+    quality:
+      - id: documents_not_empty
+        description: Phải có ít nhất một tài liệu
+        type: sql
+        severity: error
+        violations: |
+          SELECT 'table_empty' AS id WHERE (SELECT count(*) FROM silver_documents) = 0
+      - id: documents_id_format
+        description: id dạng DOC-<NHÓM>-<NN>
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_documents WHERE doc_id IS NULL OR NOT regexp_matches(doc_id, '^DOC-[A-Z]+-[0-9]{2,}$')
+      - id: documents_id_unique
+        description: id duy nhất
+        type: sql
+        severity: error
+        violations: |
+          SELECT doc_id FROM silver_documents GROUP BY doc_id HAVING count(*) > 1
+      - id: documents_title_not_empty
+        description: title không rỗng
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_documents WHERE title IS NULL OR trim(title) = ''
+      - id: documents_content_not_empty
+        description: content không rỗng
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_documents WHERE content IS NULL OR trim(content) = ''
+      - id: documents_category_domain
+        description: category thuộc {credit, order, data, ops, privacy, agent, vendor}
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_documents
+          WHERE category IS NULL OR category NOT IN ('credit','order','data','ops','privacy','agent','vendor')
+      - id: documents_min_role_domain
+        description: min_role thuộc {viewer, analyst, admin}
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_documents WHERE min_role IS NULL OR min_role NOT IN ('viewer','analyst','admin')

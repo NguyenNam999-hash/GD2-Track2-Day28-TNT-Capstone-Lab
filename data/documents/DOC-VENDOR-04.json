@@ -1,0 +1,7 @@
+{
+  "category": "vendor",
+  "content": "Mức giá trong hợp đồng khung được rà soát mỗi quý. Chỉ analyst trở lên được xem biên lợi nhuận mục tiêu theo nhóm hàng.",
+  "id": "DOC-VENDOR-04",
+  "min_role": "analyst",
+  "title": "Hợp đồng khung và mức giá"
+}

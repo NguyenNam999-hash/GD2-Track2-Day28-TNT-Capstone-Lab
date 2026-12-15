@@ -1,0 +1,7 @@
+{
+  "category": "agent",
+  "content": "Câu trả lời dựa trên chính sách phải trích mã tài liệu dạng [DOC-...]. Câu trả lời dựa trên Gold phải nêu gold_version.",
+  "id": "DOC-AGENT-04",
+  "min_role": "viewer",
+  "title": "Trích dẫn nguồn trong câu trả lời"
+}

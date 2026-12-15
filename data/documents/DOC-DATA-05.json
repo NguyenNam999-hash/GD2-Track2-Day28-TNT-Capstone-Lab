@@ -1,0 +1,7 @@
+{
+  "category": "data",
+  "content": "Tài liệu chính sách được nạp theo chu kỳ 10 phút: kiểm tra hợp lệ, tạo vector embedding và lưu vào Qdrant kèm min_role. Tài liệu bị xóa khỏi nguồn sẽ bị gỡ khỏi chỉ mục ở lần chạy kế tiếp.",
+  "id": "DOC-DATA-05",
+  "min_role": "viewer",
+  "title": "Quản lý tài liệu chính sách"
+}

@@ -1,0 +1,7 @@
+{
+  "category": "ops",
+  "content": "Mã Python do người dùng yêu cầu chạy trong sandbox riêng: không có mạng, hệ tệp chỉ đọc, giới hạn bộ nhớ, số tiến trình và thời gian thực thi khoảng 10 giây. Kết quả lỗi được báo trung thực cho người dùng.",
+  "id": "DOC-OPS-04",
+  "min_role": "viewer",
+  "title": "Giới hạn tài nguyên và sandbox"
+}

@@ -26,8 +26,8 @@ ensure-env:
 
 check-llm-env: ensure-env
 	@test -f .llm.env || { echo "Thieu .llm.env. Sao chep .llm.env.example -> .llm.env va dien LLM_API_KEY/LLM_MODEL (chmod 600)." >&2; exit 1; }
-	@grep -qE '^LLM_API_KEY=.+$' .llm.env || { echo "Thieu LLM_API_KEY trong .llm.env" >&2; exit 1; }
-	@grep -qE '^LLM_MODEL=.+$' .llm.env || { echo "Thieu LLM_MODEL trong .llm.env" >&2; exit 1; }
+	@grep -qE '^LLM_API_KEY=.+$$' .llm.env || { echo "Thieu LLM_API_KEY trong .llm.env" >&2; exit 1; }
+	@grep -qE '^LLM_MODEL=.+$$' .llm.env || { echo "Thieu LLM_MODEL trong .llm.env" >&2; exit 1; }
 	@chmod 600 .llm.env
 
 models:

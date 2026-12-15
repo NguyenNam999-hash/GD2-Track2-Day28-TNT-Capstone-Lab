@@ -34,7 +34,9 @@ models:
 	@./scripts/download-models.sh
 
 up: check-llm-env models
+	@docker pull python:3.12-slim >/dev/null 2>&1 || true
 	$(COMPOSE_CMD) up -d --build --remove-orphans
+	@./scripts/provision-keys.sh
 	@./scripts/wait-ready.sh
 
 test:

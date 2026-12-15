@@ -8,11 +8,24 @@ model_list:
       model: openai/embed
       api_base: http://vllm-embedding:8000/v1
       api_key: local-embedding
+      model_info:
+        mode: embedding
+        input_cost_per_token: 0
+        output_cost_per_token: 0
+
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
-  database_url: os.environ/LITELLM_DATABASE_URL
+  database_url: os.environ/DATABASE_URL
+
 litellm_settings:
-  callbacks: [prometheus, langfuse_otel]
+  drop_params: true
+  success_callback: ["prometheus", "langfuse"]
+  failure_callback: ["langfuse"]
+
+router_settings:
+  num_retries: 1
+  timeout: 60
+
 mcp_servers:
   data:
     url: http://mcp-data:8000/mcp

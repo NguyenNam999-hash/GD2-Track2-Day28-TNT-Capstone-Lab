@@ -3,7 +3,10 @@
     "list": [
       {
         "builtIn": 1,
-        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
         "enable": true,
         "hide": true,
         "iconColor": "rgba(0, 211, 255, 1)",
@@ -19,160 +22,539 @@
   "links": [],
   "panels": [
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
-      "gridPos": { "h": 6, "w": 4, "x": 0, "y": 0 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
       "id": 1,
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
-      "targets": [{ "refId": "A", "expr": "sum(up)", "legendFormat": "targets up" }],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(up)",
+          "legendFormat": "targets up"
+        }
+      ],
       "title": "Targets Up",
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "currencyUSD" }, "overrides": [] },
-      "gridPos": { "h": 6, "w": 4, "x": 4, "y": 0 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
       "id": 2,
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
-      "targets": [{ "refId": "A", "expr": "sum(litellm_spend_metric)", "legendFormat": "spend USD" }],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(litellm_spend_metric_total)",
+          "legendFormat": "spend USD"
+        }
+      ],
       "title": "LLM Spend (USD)",
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
-      "gridPos": { "h": 6, "w": 4, "x": 8, "y": 0 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 8,
+        "y": 0
+      },
       "id": 3,
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
-      "targets": [{ "refId": "A", "expr": "max(day28_pipeline_gold_version)", "legendFormat": "gold_version" }],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(day28_pipeline_gold_version)",
+          "legendFormat": "gold_version"
+        }
+      ],
       "title": "Gold Version",
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
-      "gridPos": { "h": 6, "w": 4, "x": 12, "y": 0 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
       "id": 4,
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
-      "targets": [{ "refId": "A", "expr": "max(day28_pipeline_published_seconds) or max(day28_pipeline_cdc_delay_seconds)", "legendFormat": "published/cdc" }],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(day28_pipeline_published_seconds) or max(day28_pipeline_cdc_delay_seconds)",
+          "legendFormat": "published/cdc"
+        }
+      ],
       "title": "Gold Publish / CDC",
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
-      "gridPos": { "h": 6, "w": 4, "x": 16, "y": 0 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
       "id": 5,
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
-      "targets": [{ "refId": "A", "expr": "max(day28_pipeline_cdc_delay_seconds)", "legendFormat": "cdc delay" }],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(day28_pipeline_cdc_delay_seconds)",
+          "legendFormat": "cdc delay"
+        }
+      ],
       "title": "CDC Delay",
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "percentunit" }, "overrides": [] },
-      "gridPos": { "h": 6, "w": 4, "x": 20, "y": 0 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
       "id": 6,
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
-      "targets": [{ "refId": "A", "expr": "day28:chat_success_ratio_1h", "legendFormat": "availability 1h" }],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "day28:chat_success_ratio_1h",
+          "legendFormat": "availability 1h"
+        }
+      ],
       "title": "Chat Availability 1h",
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
       "id": 7,
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
-      "targets": [{ "refId": "A", "expr": "sum by (outcome) (rate(day28_agent_chats_total[5m]))", "legendFormat": "{{outcome}}" }],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (rate(day28_agent_chats_total[5m]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ],
       "title": "Chat Outcomes /s",
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 6
+      },
       "id": 8,
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
       "targets": [
-        { "refId": "A", "expr": "day28:chat_latency_p95_5m", "legendFormat": "agent p95" },
-        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(litellm_request_duration_metric_bucket[5m])))", "legendFormat": "litellm p95" }
+        {
+          "refId": "A",
+          "expr": "day28:chat_latency_p95_5m",
+          "legendFormat": "agent p95"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(litellm_request_total_latency_metric_bucket[5m])))",
+          "legendFormat": "litellm p95"
+        }
       ],
       "title": "Agent vs LiteLLM Latency p95",
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
       "id": 9,
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
       "targets": [
-        { "refId": "A", "expr": "sum(litellm_input_tokens_metric)", "legendFormat": "input tokens" },
-        { "refId": "B", "expr": "sum(litellm_output_tokens_metric)", "legendFormat": "output tokens" },
-        { "refId": "C", "expr": "sum(litellm_total_tokens_metric)", "legendFormat": "total tokens" }
+        {
+          "refId": "A",
+          "expr": "sum(litellm_input_tokens_metric_total)",
+          "legendFormat": "input tokens"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(litellm_output_tokens_metric_total)",
+          "legendFormat": "output tokens"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(litellm_total_tokens_metric_total)",
+          "legendFormat": "total tokens"
+        }
       ],
       "title": "LLM Tokens In/Out",
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
       "id": 10,
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
       "targets": [
-        { "refId": "A", "expr": "sum by (tool, role) (increase(day28_agent_tool_denied_total[15m]))", "legendFormat": "{{tool}} / {{role}}" },
-        { "refId": "B", "expr": "sum by (step, outcome) (increase(day28_pipeline_steps_total[15m]))", "legendFormat": "{{step}} / {{outcome}}" }
+        {
+          "refId": "A",
+          "expr": "sum by (tool, role) (increase(day28_agent_tool_denied_total[15m]))",
+          "legendFormat": "{{tool}} / {{role}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (step, outcome) (increase(day28_pipeline_steps_total[15m]))",
+          "legendFormat": "{{step}} / {{outcome}}"
+        }
       ],
       "title": "Tool Denied by Role & Pipeline Steps",
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 22 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 22
+      },
       "id": 11,
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
       "targets": [
-        { "refId": "A", "expr": "sum by (outcome) (increase(day28_sandbox_runs_total[15m]))", "legendFormat": "sandbox {{outcome}}" },
-        { "refId": "B", "expr": "sum by (outcome) (increase(day28_a2a_tasks_total[15m]))", "legendFormat": "a2a {{outcome}}" }
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(day28_sandbox_runs_total[15m]))",
+          "legendFormat": "sandbox {{outcome}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (outcome) (increase(day28_a2a_tasks_total[15m]))",
+          "legendFormat": "a2a {{outcome}}"
+        }
       ],
       "title": "Sandbox & A2A Runs",
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "none", "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }] }, "overrides": [] },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 22 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 22
+      },
       "id": 12,
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
-      "targets": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up",
+          "legendFormat": "{{job}}"
+        }
+      ],
       "title": "Scrape Targets Up/Down",
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 30 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 30
+      },
       "id": 13,
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
       "targets": [
-        { "refId": "A", "expr": "sum by (step, outcome) (rate(day28_pipeline_steps_total[5m]))", "legendFormat": "{{step}} / {{outcome}}" },
-        { "refId": "B", "expr": "sum(rate(day28_agent_chats_total[5m]))", "legendFormat": "chat total /s" }
+        {
+          "refId": "A",
+          "expr": "sum by (step, outcome) (rate(day28_pipeline_steps_total[5m]))",
+          "legendFormat": "{{step}} / {{outcome}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(day28_agent_chats_total[5m]))",
+          "legendFormat": "chat total /s"
+        }
       ],
       "title": "Pipeline Steps & Chat Throughput",
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 30 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 30
+      },
       "id": 14,
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
       "targets": [
-        { "refId": "A", "expr": "time() - max(day28_pipeline_published_seconds)", "legendFormat": "seconds since publish" },
-        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(day28_agent_chat_seconds_bucket[5m])))", "legendFormat": "chat p95" }
+        {
+          "refId": "A",
+          "expr": "time() - max(day28_pipeline_published_seconds)",
+          "legendFormat": "seconds since publish"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(day28_agent_chat_seconds_bucket[5m])))",
+          "legendFormat": "chat p95"
+        }
       ],
       "title": "Publish Freshness & Chat p95",
       "type": "timeseries"
@@ -180,9 +562,17 @@
   ],
   "refresh": "30s",
   "schemaVersion": 39,
-  "tags": ["day28", "vin"],
-  "templating": { "list": [] },
-  "time": { "from": "now-1h", "to": "now" },
+  "tags": [
+    "day28",
+    "vin"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
   "timepicker": {},
   "timezone": "",
   "title": "Day28 Overview",

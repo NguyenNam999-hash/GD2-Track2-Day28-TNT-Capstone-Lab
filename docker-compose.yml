@@ -12,6 +12,7 @@ x-app-env: &db-env
   QDRANT_URL: http://qdrant:6333
   QDRANT_API_KEY: ${QDRANT_API_KEY}
   LITELLM_BASE_URL: http://litellm:4000
+  LITELLM_URL: http://litellm:4000
   LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
   LANGFUSE_HOST: http://langfuse-web:3000
   LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
@@ -29,6 +30,7 @@ x-langfuse-env: &langfuse-env
   CLICKHOUSE_USER: clickhouse
   CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
   CLICKHOUSE_DB: langfuse
+  CLICKHOUSE_CLUSTER_ENABLED: "false"
   REDIS_CONNECTION_STRING: redis://:${REDIS_PASSWORD}@redis:6379
   LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
   LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
@@ -53,6 +55,12 @@ x-langfuse-env: &langfuse-env
   LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
   TELEMETRY_ENABLED: "false"
 
+x-agent-build: &agent-build
+  context: ./services/agent
+  dockerfile: Dockerfile
+
+x-agent-image: &agent-image vin-day28/agent:local
+
 services:
   postgres:
     profiles: [core]
@@ -69,6 +77,15 @@ services:
       POSTGRES_USER: ${POSTGRES_ADMIN_USER:-postgres}
       POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD}
       POSTGRES_DB: capstone
+      CDC_PASSWORD: ${CDC_PASSWORD}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD}
+      LANGFUSE_DB_PASSWORD: ${LANGFUSE_DB_PASSWORD}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:28110:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -79,6 +96,27 @@ services:
       retries: 20
       start_period: 5s
     mem_limit: 1g
+    networks: [core-net]
+
+  seed-data:
+    profiles: [core]
+    build:
+      context: .
+      dockerfile: services/pipeline/Dockerfile
+    image: vin-day28/pipeline:local
+    command: ["python", "-m", "datagen", "--load"]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: capstone
+      PGUSER: ${POSTGRES_ADMIN_USER:-postgres}
+      PGPASSWORD: ${PG_ADMIN_PASSWORD}
+      DATA_SEED: ${DATA_SEED:-28}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: 256m
     networks: [core-net]
 
   kafka:
@@ -95,7 +133,9 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx768m"
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
     volumes:
       - kafka-data:/var/lib/kafka/data
@@ -104,7 +144,7 @@ services:
       interval: 10s
       timeout: 10s
       retries: 20
-      start_period: 15s
+      start_period: 20s
     mem_limit: 1200m
     networks: [core-net]
 
@@ -115,15 +155,14 @@ services:
       - "127.0.0.1:28115:8083"
     environment:
       BOOTSTRAP_SERVERS: kafka:9092
-      GROUP_ID: "1"
-      CONFIG_STORAGE_TOPIC: _connect_configs
-      OFFSET_STORAGE_TOPIC: _connect_offsets
-      STATUS_STORAGE_TOPIC: _connect_statuses
+      GROUP_ID: day28-connect
+      CONFIG_STORAGE_TOPIC: connect_configs
+      OFFSET_STORAGE_TOPIC: connect_offsets
+      STATUS_STORAGE_TOPIC: connect_statuses
       CONFIG_STORAGE_REPLICATION_FACTOR: "1"
       OFFSET_STORAGE_REPLICATION_FACTOR: "1"
       STATUS_STORAGE_REPLICATION_FACTOR: "1"
-      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
-      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx896m"
     depends_on:
       kafka:
         condition: service_healthy
@@ -132,28 +171,31 @@ services:
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8083/connectors >/dev/null"]
       interval: 10s
-      timeout: 5s
+      timeout: 10s
       retries: 30
-      start_period: 20s
-    mem_limit: 1300m
+      start_period: 30s
+    mem_limit: 1331m
     networks: [core-net]
 
   register-cdc:
     profiles: [core]
     image: quay.io/debezium/connect:3.2.0.Final
-    entrypoint: ["/bin/bash", "/register.sh"]
+    entrypoint: ["/bin/sh", "/register.sh"]
     environment:
       CONNECT_URL: http://connect:8083
       CDC_PASSWORD: ${CDC_PASSWORD}
+      PGHOST: postgres
+      PGDATABASE: capstone
+      CONNECTOR_NAME: day28-postgres
     volumes:
-      - ./infra/debezium/register.sh:/register.sh:ro
+      - ./infra/cdc/register.sh:/register.sh:ro
     depends_on:
       connect:
         condition: service_healthy
-      postgres:
-        condition: service_healthy
+      seed-data:
+        condition: service_completed_successfully
     restart: "no"
-    mem_limit: 256m
+    mem_limit: 128m
     networks: [core-net]
 
   minio:
@@ -179,7 +221,8 @@ services:
 
   minio-init:
     profiles: [core]
-    image: vin-day28/minio:RELEASE.2025-10-15T17-29-55Z   # cùng image tự build (có sẵn mc)
+    build: {context: ./infra/minio}
+    image: vin-day28/minio:RELEASE.2025-10-15T17-29-55Z
     entrypoint: ["/bin/sh", "/init.sh"]
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minio}
@@ -210,141 +253,24 @@ services:
     mem_limit: 1g
     networks: [core-net, agents-net, obs-net]
 
-  airflow-init:
-    profiles: [data]
-    image: apache/airflow:2.11.1-python3.11
-    command:
-      - bash
-      - -c
-      - >
-        airflow db migrate &&
-        (airflow users create --username admin --firstname Admin --lastname User
-        --role Admin --email admin@vin-day28.local --password "$${AIRFLOW_ADMIN_PASSWORD}" || true)
-    environment: &airflow-env
-      AIRFLOW__CORE__EXECUTOR: LocalExecutor
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@postgres:5432/airflow
-      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-}
-      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
-      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
-      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
-      PIPELINE_URL: http://pipeline:8000
-      PIPELINE_TOKEN: ${PIPELINE_TOKEN}
-    volumes:
-      - ./dags:/opt/airflow/dags:ro
-      - airflow-logs:/opt/airflow/logs
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: "no"
-    mem_limit: 512m
-    networks: [core-net]
-
-  airflow-webserver:
-    profiles: [data]
-    image: apache/airflow:2.11.1-python3.11
-    command: webserver
-    environment: *airflow-env
-    ports:
-      - "127.0.0.1:28102:8080"
-    volumes:
-      - ./dags:/opt/airflow/dags:ro
-      - airflow-logs:/opt/airflow/logs
-    depends_on:
-      airflow-init:
-        condition: service_completed_successfully
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health >/dev/null"]
-      interval: 10s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
-    mem_limit: 1800m
-    networks: [core-net]
-
-  airflow-scheduler:
-    profiles: [data]
-    image: apache/airflow:2.11.1-python3.11
-    command: scheduler
-    environment: *airflow-env
-    volumes:
-      - ./dags:/opt/airflow/dags:ro
-      - airflow-logs:/opt/airflow/logs
-    depends_on:
-      airflow-init:
-        condition: service_completed_successfully
-    healthcheck:
-      test: ["CMD-SHELL", "airflow jobs check --job-type SchedulerJob --hostname \"$${HOSTNAME}\""]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 30s
-    mem_limit: 1800m
-    networks: [core-net]
-
-  pipeline:
-    profiles: [data]
-    build: ./services/pipeline
-    ports:
-      - "127.0.0.1:28116:8000"
-    environment:
-      <<: *db-env
-      PIPELINE_TOKEN: ${PIPELINE_TOKEN}
-      INGEST_DATABASE_URL: postgresql://ingest:${INGEST_DB_PASSWORD}@postgres:5432/capstone
-      POSTGRES_ADMIN_URL: postgresql://${POSTGRES_ADMIN_USER:-postgres}:${PG_ADMIN_PASSWORD}@postgres:5432/capstone
-      MINIO_BUCKET_LAKE: lake
-      EMBEDDING_MODEL: embed
-      QDRANT_COLLECTION: docs
-      MODEL_CONFIG_PATH: /app/config/contract.yaml
-      DATA_CONTRACT_PATH: /app/config/contract.yaml
-    volumes:
-      - ./infra/contracts:/app/config:ro
-    depends_on:
-      postgres:
-        condition: service_healthy
-      kafka:
-        condition: service_healthy
-      minio:
-        condition: service_healthy
-      qdrant:
-        condition: service_healthy
-      litellm:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
-      interval: 10s
-      timeout: 5s
-      retries: 30
-      start_period: 10s
-    mem_limit: 2g
-    networks: [core-net, agents-net, obs-net]
-
   vllm-embedding:
     profiles: [core]
-    image: vllm/vllm-openai-cpu:v0.35.0
-    platform: ${VLLM_PLATFORM:-linux/amd64}
-    command:
-      - --model
-      - /models/paraphrase-multilingual-MiniLM-L12-v2
-      - --served-model-name
-      - embed
-      - --runner
-      - pooling
-      - --max-model-len
-      - "512"
-      - --host
-      - 0.0.0.0
-      - --port
-      - "8000"
+    # Máy chủ ONNX nhẹ thay vllm-embedding (vllm cần >3.5 GiB RAM, Docker Desktop ở đây chỉ có 8 GiB).
+    # Cùng hợp đồng OpenAI /v1/embeddings, alias LiteLLM `embed`, 384 chiều.
+    build: ./services/embedding-server
+    image: vin-day28/embedding:local
+    environment:
+      EMBEDDING_MODEL_DIR: /models/paraphrase-multilingual-MiniLM-L12-v2
+      EMBEDDING_MODEL: embed
     volumes:
       - ./models:/models:ro
     healthcheck:
       test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
       interval: 15s
       timeout: 10s
-      retries: 20
-      start_period: 60s
-    mem_limit: 5g
+      retries: 30
+      start_period: 30s
+    mem_limit: 2g
     networks: [models]
 
   litellm:
@@ -379,17 +305,157 @@ services:
     mem_limit: 2g
     networks: [core-net, agents-net, models, obs-net]
 
+  pipeline:
+    profiles: [data]
+    build:
+      context: .
+      dockerfile: services/pipeline/Dockerfile
+    image: vin-day28/pipeline:local
+    command:
+      - sh
+      - -c
+      - |
+        set -a
+        if [ -f /keys/pipeline.env ]; then . /keys/pipeline.env; fi
+        set +a
+        export PIPELINE_LITELLM_KEY="$${LITELLM_VIRTUAL_KEY:-$${PIPELINE_LITELLM_KEY:-}}"
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment:
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN}
+      LAKE_URI: s3://lake
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      KAFKA_BOOTSTRAP: kafka:9092
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: capstone
+      PGUSER: ingest
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      LITELLM_URL: http://litellm:4000
+      PIPELINE_LITELLM_KEY: ${PIPELINE_LITELLM_KEY:-}
+      EMBED_MODEL: embed
+      EMBED_DIM: "384"
+      QDRANT_COLLECTION: docs
+      DOCS_DIR: /data/documents
+      CONTRACTS_DIR: /app/contracts
+    ports:
+      - "127.0.0.1:28116:8000"
+    volumes:
+      - ./data/documents:/data/documents:ro
+      - ./.work/keys:/keys:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_healthy
+      litellm:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    mem_limit: 2g
+    networks: [core-net, agents-net, obs-net]
+
+  airflow-init:
+    profiles: [data]
+    image: apache/airflow:2.11.1-python3.11
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - airflow db migrate && (airflow users create --username admin --firstname Admin --lastname User --role Admin --email admin@vin-day28.local --password "$${AIRFLOW_ADMIN_PASSWORD}" || true)
+    environment: &airflow-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@postgres:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY}
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-}
+      AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL: "10"
+      AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "10"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+      PIPELINE_URL: http://pipeline:8000
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN}
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - airflow-logs:/opt/airflow/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: 512m
+    networks: [core-net]
+
+  airflow-webserver:
+    profiles: [data]
+    image: apache/airflow:2.11.1-python3.11
+    command: webserver
+    environment: *airflow-env
+    ports:
+      - "127.0.0.1:28102:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - airflow-logs:/opt/airflow/logs
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+      pipeline:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health >/dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    mem_limit: 1800m
+    networks: [core-net]
+
+  airflow-scheduler:
+    profiles: [data]
+    image: apache/airflow:2.11.1-python3.11
+    command: scheduler
+    environment: *airflow-env
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - airflow-logs:/opt/airflow/logs
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+      pipeline:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type SchedulerJob --hostname \"$${HOSTNAME}\""]
+      interval: 30s
+      timeout: 20s
+      retries: 10
+      start_period: 30s
+    mem_limit: 1800m
+    networks: [core-net]
+
   mcp-data:
     profiles: [agents]
-    build: ./services/mcp-data
-    ports:
-      - "127.0.0.1:28112:8000"
+    build: *agent-build
+    image: *agent-image
+    command: ["uvicorn", "mcp_service:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       <<: *db-env
-      DATABASE_URL: postgresql://agent_app:${APP_DB_PASSWORD}@postgres:5432/capstone
+      MCP_SERVICE: data
+      APP_DATABASE_URL: postgresql://agent_app:${APP_DB_PASSWORD}@postgres:5432/capstone
       PIPELINE_URL: http://pipeline:8000
       PIPELINE_TOKEN: ${PIPELINE_TOKEN}
       PORT: "8000"
+    ports:
+      - "127.0.0.1:28112:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -406,14 +472,26 @@ services:
 
   mcp-knowledge:
     profiles: [agents]
-    build: ./services/mcp-knowledge
-    ports:
-      - "127.0.0.1:28113:8000"
+    build: *agent-build
+    image: *agent-image
+    command:
+      - sh
+      - -c
+      - |
+        set -a
+        if [ -f /keys/mcp-knowledge.env ]; then . /keys/mcp-knowledge.env; fi
+        set +a
+        exec uvicorn mcp_service:app --host 0.0.0.0 --port 8000
     environment:
       <<: *db-env
+      MCP_SERVICE: knowledge
       EMBEDDING_MODEL: embed
       QDRANT_COLLECTION: docs
       PORT: "8000"
+    ports:
+      - "127.0.0.1:28113:8000"
+    volumes:
+      - ./.work/keys:/keys:ro
     depends_on:
       qdrant:
         condition: service_healthy
@@ -430,13 +508,16 @@ services:
 
   mcp-actions:
     profiles: [agents]
-    build: ./services/mcp-actions
-    ports:
-      - "127.0.0.1:28114:8000"
+    build: *agent-build
+    image: *agent-image
+    command: ["uvicorn", "mcp_service:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       <<: *db-env
-      DATABASE_URL: postgresql://agent_app:${APP_DB_PASSWORD}@postgres:5432/capstone
+      MCP_SERVICE: actions
+      APP_DATABASE_URL: postgresql://agent_app:${APP_DB_PASSWORD}@postgres:5432/capstone
       PORT: "8000"
+    ports:
+      - "127.0.0.1:28114:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -451,14 +532,26 @@ services:
 
   research-agent:
     profiles: [agents]
-    build: ./services/research-agent
-    ports:
-      - "127.0.0.1:28111:8000"
+    build: *agent-build
+    image: *agent-image
+    command:
+      - sh
+      - -c
+      - |
+        set -a
+        if [ -f /keys/research-agent.env ]; then . /keys/research-agent.env; fi
+        set +a
+        exec uvicorn research:app --host 0.0.0.0 --port 8000
     environment:
       <<: *db-env
       A2A_TOKEN: ${A2A_TOKEN}
+      A2A_PUBLIC_URL: http://127.0.0.1:28111/
       MCP_KNOWLEDGE_URL: http://mcp-knowledge:8000
       PORT: "8000"
+    ports:
+      - "127.0.0.1:28111:8000"
+    volumes:
+      - ./.work/keys:/keys:ro
     depends_on:
       litellm:
         condition: service_healthy
@@ -475,10 +568,12 @@ services:
 
   sandbox-runner:
     profiles: [agents]
-    build: ./services/sandbox-runner
+    build: *agent-build
+    image: *agent-image
+    command: ["uvicorn", "sandbox:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       SANDBOX_TOKEN: ${SANDBOX_TOKEN}
-      SANDBOX_IMAGE: python:3.12-alpine
+      SANDBOX_IMAGE: python:3.12-slim
       SANDBOX_NETWORK: vin-day28_sandbox-net
       SANDBOX_RUNTIME: ${SANDBOX_RUNTIME:-auto}
       PORT: "8000"
@@ -495,9 +590,16 @@ services:
 
   agent-api:
     profiles: [agents]
-    build: ./services/agent-api
-    ports:
-      - "127.0.0.1:28101:8000"
+    build: *agent-build
+    image: *agent-image
+    command:
+      - sh
+      - -c
+      - |
+        set -a
+        if [ -f /keys/agent-api.env ]; then . /keys/agent-api.env; fi
+        set +a
+        exec uvicorn agent:app --host 0.0.0.0 --port 8000
     environment:
       <<: *db-env
       AGENT_DATABASE_URL: postgresql://agent_state:${AGENT_DB_PASSWORD}@postgres:5432/agent
@@ -506,8 +608,13 @@ services:
       SANDBOX_URL: http://sandbox-runner:8000
       SANDBOX_TOKEN: ${SANDBOX_TOKEN}
       RESEARCH_AGENT_URL: http://research-agent:8000
+      A2A_URL: http://research-agent:8000
       A2A_TOKEN: ${A2A_TOKEN}
       PORT: "8000"
+    ports:
+      - "127.0.0.1:28101:8000"
+    volumes:
+      - ./.work/keys:/keys:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -526,6 +633,18 @@ services:
     mem_limit: 512m
     networks: [core-net, agents-net, obs-net]
 
+  init-keys:
+    profiles: [tools]
+    image: *agent-image
+    entrypoint: ["python", "gateway_keys.py"]
+    environment:
+      LITELLM_URL: http://litellm:4000
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+    volumes:
+      - ./.work/keys:/keys
+    networks: [agents-net]
+
   clickhouse:
     profiles: [observability]
     image: clickhouse/clickhouse-server:25.8.33.6-alpine
@@ -537,12 +656,12 @@ services:
     volumes:
       - clickhouse-data:/var/lib/clickhouse
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1"]
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8123/ping || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 20
       start_period: 10s
-    mem_limit: 3g
+    mem_limit: 2g
     networks: [obs-net]
 
   redis:
@@ -564,6 +683,7 @@ services:
   langfuse-web:
     profiles: [observability]
     image: langfuse/langfuse:3.227.1
+    restart: unless-stopped
     environment:
       <<: *langfuse-env
       HOSTNAME: 0.0.0.0
@@ -604,7 +724,7 @@ services:
       minio:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3030/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      test: ["CMD-SHELL", "node -e \"const h=require('os').hostname(); fetch('http://'+h+':3030/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval: 15s
       timeout: 10s
       retries: 30
@@ -624,6 +744,9 @@ services:
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./observability/prometheus/alerts.yaml:/etc/prometheus/alerts.yaml:ro
+      - ./.work/pipeline-token:/etc/prometheus/pipeline-token:ro
+      - ./.work/qdrant-api-key:/etc/prometheus/qdrant-api-key:ro
+      - ./.work/litellm-master-key:/etc/prometheus/litellm-master-key:ro
       - prometheus-data:/prometheus
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:9090/-/healthy >/dev/null"]

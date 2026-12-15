@@ -36,9 +36,14 @@ while IFS='=' read -r key value; do
   # LLM_* thuộc .llm.env, không sinh vào .env.
   [[ "$key" == LLM_* ]] && continue
 
+  example_value="$(grep -E "^${key}=" "$EXAMPLE_FILE" | head -n 1 | cut -d= -f2- || true)"
   current="$(grep -E "^${key}=" "$ENV_FILE" | head -n 1 | cut -d= -f2- || true)"
   if [[ -z "$current" ]]; then
-    secret="$(generate_secret "$key")"
+    if [[ -n "$example_value" ]]; then
+      secret="$example_value"
+    else
+      secret="$(generate_secret "$key")"
+    fi
     if grep -qE "^${key}=" "$ENV_FILE"; then
       tmp="$(mktemp)"
       awk -v k="$key" -v v="$secret" 'BEGIN{FS=OFS="="} $1==k{$0=k"="v} {print}' "$ENV_FILE" > "$tmp"
@@ -50,6 +55,17 @@ while IFS='=' read -r key value; do
 done < "$EXAMPLE_FILE"
 
 chmod 600 "$ENV_FILE"
+
+# Prometheus đọc token pipeline và api-key Qdrant từ file (không nhúng bí mật vào cấu hình).
+mkdir -p "$ROOT_DIR/.work/keys"
+PIPELINE_TOKEN_VALUE="$(grep -E '^PIPELINE_TOKEN=' "$ENV_FILE" | head -n 1 | cut -d= -f2-)"
+QDRANT_KEY_VALUE="$(grep -E '^QDRANT_API_KEY=' "$ENV_FILE" | head -n 1 | cut -d= -f2-)"
+LITELLM_MASTER_KEY_VALUE="$(grep -E '^LITELLM_MASTER_KEY=' "$ENV_FILE" | head -n 1 | cut -d= -f2-)"
+umask 077
+printf '%s' "$PIPELINE_TOKEN_VALUE" > "$ROOT_DIR/.work/pipeline-token"
+printf '%s' "$QDRANT_KEY_VALUE" > "$ROOT_DIR/.work/qdrant-api-key"
+printf '%s' "$LITELLM_MASTER_KEY_VALUE" > "$ROOT_DIR/.work/litellm-master-key"
+chmod 600 "$ROOT_DIR/.work/pipeline-token" "$ROOT_DIR/.work/qdrant-api-key" "$ROOT_DIR/.work/litellm-master-key"
 
 if [[ -f "$ROOT_DIR/.llm.env" ]]; then
   chmod 600 "$ROOT_DIR/.llm.env"

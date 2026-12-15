@@ -8,7 +8,7 @@ cd "$ROOT_DIR"
 
 COMPOSE="${COMPOSE:-docker compose}"
 COMPOSE_FILES="${COMPOSE_FILES:--f docker-compose.yml}"
-TIMEOUT="${READY_TIMEOUT:-600}"
+TIMEOUT="${READY_TIMEOUT:-900}"
 INTERVAL="${READY_INTERVAL:-3}"
 
 LONG_SERVICES=(
@@ -17,7 +17,7 @@ LONG_SERVICES=(
   research-agent sandbox-runner agent-api clickhouse redis
   langfuse-web langfuse-worker prometheus grafana
 )
-ONESHOT_SERVICES=(minio-init register-cdc airflow-init)
+ONESHOT_SERVICES=(minio-init seed-data register-cdc airflow-init)
 
 deadline=$(( $(date +%s) + TIMEOUT ))
 

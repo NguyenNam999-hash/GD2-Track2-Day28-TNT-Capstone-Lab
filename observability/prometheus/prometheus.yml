@@ -17,6 +17,9 @@ scrape_configs:
 
   - job_name: litellm
     metrics_path: /metrics/
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/litellm-master-key
     static_configs:
       - targets: ["litellm:4000"]
 
@@ -37,6 +40,9 @@ scrape_configs:
 
   - job_name: pipeline
     metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/pipeline-token
     static_configs:
       - targets: ["pipeline:8000"]
 
@@ -52,5 +58,8 @@ scrape_configs:
 
   - job_name: qdrant
     metrics_path: /metrics
+    http_headers:
+      api-key:
+        files: ["/etc/prometheus/qdrant-api-key"]
     static_configs:
       - targets: ["qdrant:6333"]

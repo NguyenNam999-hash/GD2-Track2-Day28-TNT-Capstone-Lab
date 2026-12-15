@@ -1,0 +1,17 @@
+# CP4-CP5 - Tích hợp Gateway/Tools/Agent trên stack Docker thật
+Tue Dec 15 11:14:40 UTC 2026
+
+## Agent card công khai (research-agent)
+Research Agent 0.3.0 ['policy']
+
+## MCP tools + phân quyền 2 lớp (gọi trực tiếp mcp-data bằng JWT viewer/analyst)
+data tools= ['describe_dataset', 'read_crm', 'read_erp', 'query_gold', 'get_lineage']
+knowledge tools= ['search_documents', 'get_document']
+actions tools= ['create_credit_request']
+viewer read_erp isError= True text= Error executing tool read_erp: 403: Vai trò không có quyền gọi công cụ
+
+## Agent API: thiếu token 401, viewer gọi ghi trực tiếp 403, idempotent key do duyệt
+GET /tools/call no token -> 401
+viewer /tools/call read_erp -> 403
+viewer /chat/resume -> 403
+sandbox probe analyst -> {"kernel":"6.12.76-linuxkit","runtime":"runc"}

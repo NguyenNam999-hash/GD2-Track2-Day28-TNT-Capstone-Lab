@@ -1,0 +1,494 @@
+=== RUN 2 ===
+Tue Dec 15 11:04:04 UTC 2026
+--- make up
+.llm.env present (chmod 600)
+Environment ready: /Users/namnlh/Desktop/workspace/AI-code/ResearchAgent-temp/GD2-Track2-Day28-TNT-Capstone-Lab/.env (chmod 600)
+Embedding model already present: /Users/namnlh/Desktop/workspace/AI-code/ResearchAgent-temp/GD2-Track2-Day28-TNT-Capstone-Lab/models/paraphrase-multilingual-MiniLM-L12-v2
+docker compose -f docker-compose.yml up -d --build --remove-orphans
+ Image vin-day28/minio:RELEASE.2025-10-15T17-29-55Z Building 
+ Image vin-day28/agent:local Building 
+ Image vin-day28/agent:local Building 
+ Image vin-day28/agent:local Building 
+ Image vin-day28/agent:local Building 
+ Image vin-day28/pipeline:local Building 
+ Image vin-day28/agent:local Building 
+ Image vin-day28/agent:local Building 
+ Image vin-day28/minio:RELEASE.2025-10-15T17-29-55Z Building 
+ Image vin-day28/pipeline:local Building 
+ Image vin-day28/embedding:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 6.74kB done
+#1 DONE 0.0s
+
+#2 [mcp-actions internal] load build definition from Dockerfile
+#2 transferring dockerfile: 252B done
+#2 DONE 0.0s
+
+#3 [pipeline internal] load build definition from Dockerfile
+#3 transferring dockerfile: 967B 0.0s done
+#3 DONE 0.0s
+
+#4 [minio-init internal] load build definition from Dockerfile
+#4 transferring dockerfile: 1.12kB 0.0s done
+#4 DONE 0.0s
+
+#5 [vllm-embedding internal] load build definition from Dockerfile
+#5 transferring dockerfile: 356B done
+#5 DONE 0.0s
+
+#6 [mcp-actions internal] load metadata for docker.io/library/python:3.12-slim
+#6 DONE 0.0s
+
+#7 [seed-data internal] load .dockerignore
+#7 transferring context: 2B done
+#7 DONE 0.0s
+
+#8 [vllm-embedding internal] load .dockerignore
+#8 transferring context: 2B done
+#8 DONE 0.0s
+
+#9 [mcp-actions internal] load .dockerignore
+#9 transferring context: 2B done
+#9 DONE 0.0s
+
+#10 [minio-init internal] load metadata for docker.io/library/golang:1.24-alpine
+#10 ...
+
+#11 [sandbox-runner internal] load build context
+#11 transferring context: 16.46kB done
+#11 DONE 0.0s
+
+#12 [sandbox-runner 1/8] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#12 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#12 DONE 0.1s
+
+#13 [vllm-embedding internal] load build context
+#13 transferring context: 63B done
+#13 DONE 0.0s
+
+#14 [research-agent 3/5] COPY requirements.txt .
+#14 CACHED
+
+#15 [research-agent 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#15 CACHED
+
+#16 [research-agent 5/5] COPY *.py .
+#16 CACHED
+
+#17 [seed-data internal] load build context
+#17 transferring context: 119.01kB 0.0s done
+#17 DONE 0.0s
+
+#18 [vllm-embedding 4/6] RUN pip install -r requirements.txt
+#18 CACHED
+
+#19 [vllm-embedding 2/8] WORKDIR /app
+#19 CACHED
+
+#20 [vllm-embedding 3/6] COPY requirements.txt .
+#20 CACHED
+
+#21 [vllm-embedding 5/6] COPY app.py .
+#21 CACHED
+
+#22 [vllm-embedding 6/6] RUN useradd --uid 10002 --no-create-home embedding
+#22 CACHED
+
+#23 [pipeline 4/8] RUN pip install -r requirements.txt
+#23 CACHED
+
+#24 [pipeline 5/8] COPY services/pipeline/app /app/app
+#24 CACHED
+
+#25 [pipeline 7/8] COPY data /app/data
+#25 CACHED
+
+#19 [pipeline 2/8] WORKDIR /app
+#19 CACHED
+
+#26 [pipeline 6/8] COPY contracts /app/contracts
+#26 CACHED
+
+#27 [pipeline 3/8] COPY services/pipeline/requirements.txt /app/requirements.txt
+#27 CACHED
+
+#28 [pipeline 8/8] RUN useradd --uid 10001 --no-create-home pipeline
+#28 CACHED
+
+#29 [seed-data] exporting to image
+#29 exporting layers 0.0s done
+#29 exporting manifest sha256:99ef7e4799b799bb940275f1f976fde6c3f5360f2ef45dbf0a11a923a76c57c4 0.0s done
+#29 exporting config sha256:8eecec9a344510cab3df9188ba20935cce060cf3e774841bbdd57c52e5e52beb
+#29 exporting config sha256:8eecec9a344510cab3df9188ba20935cce060cf3e774841bbdd57c52e5e52beb 0.0s done
+#29 exporting attestation manifest sha256:04e27c6d9c63fbb2a6270ee59d2d96dd670cea03dd5c2e8d4b49da4975d0d2ab
+#29 ...
+
+#30 [research-agent] exporting to image
+#30 exporting layers 0.0s done
+#30 exporting manifest sha256:a231b7074635daab8fb74325edb1aa55c47a3431e0cf6d310c7125cad49c898d done
+#30 exporting config sha256:ee7285e4d5cc87b64cacda4ef722dfbcf14479453056ae750f454d19d89a94b7 0.0s done
+#30 exporting attestation manifest sha256:637354ae8f5bd39c75006fcbd2572791e0de255a44b3f25415a86dec5f138925 0.1s done
+#30 exporting manifest list sha256:dd86f1768a62f55845d5e7464774523a9f8486f0ea13e01caf038493224d24a3 0.0s done
+#30 naming to docker.io/vin-day28/agent:local 0.0s done
+#30 unpacking to docker.io/vin-day28/agent:local 0.0s done
+#30 DONE 0.2s
+
+#31 [mcp-knowledge] exporting to image
+#31 exporting layers 0.0s done
+#31 exporting manifest sha256:2c98160b234e8052878cb770f0f46109c1a2b9774e1243f4a8482b75c657a18a done
+#31 exporting config sha256:d56ab54c1c632f3db3f1cbb7471cd80ca9eec286f31109f211be18860dd89298 done
+#31 exporting attestation manifest sha256:a568e6a3d470706740fa9ff2d4a68e0a130f3279689d2902a77db2a694460bc2 0.1s done
+#31 exporting manifest list sha256:f0893e62b176dd586f0563728fb2d0f9f5957990e14fbfc5629cdd3da79cfe7f 0.0s done
+#31 naming to docker.io/vin-day28/agent:local 0.0s done
+#31 unpacking to docker.io/vin-day28/agent:local 0.0s done
+#31 DONE 0.3s
+
+#32 [mcp-actions] exporting to image
+#32 exporting layers 0.0s done
+#32 exporting manifest sha256:13926ec1c1ce1192ca90225ba2fae8afa30738ef37541f881efb990c3264b399 done
+#32 exporting config sha256:365f9757126b31ac904d7de2e30f99966cc33bff6c906c3f36a6e007f752f0a1 done
+#32 exporting attestation manifest sha256:64da90ea0351e953c48fcf33a5846ad4817d13e88c4ef2a8ff441f21467061e5 0.1s done
+#32 exporting manifest list sha256:ba04938f529093298cfbcde7f9491e715e00bfdebc6ec2e61ee529ff35b814a8 0.0s done
+#32 naming to docker.io/vin-day28/agent:local 0.0s done
+#32 unpacking to docker.io/vin-day28/agent:local 0.0s done
+#32 DONE 0.3s
+
+#33 [mcp-data] exporting to image
+#33 exporting layers 0.0s done
+#33 exporting manifest sha256:eb3c3897fc18389b9d022552458a67e6cf523bcba2183ae24eb4a1a881d60657 done
+#33 exporting config sha256:0b12ff2381a911c956fa41b4064448065805d0c49247a03259147e2fe45c7cf2 0.0s done
+#33 exporting attestation manifest sha256:0a63c6d2f015d02a6e422645ff6774ae81f03a51c09a24a3edd3a8e0d88c6676 0.1s done
+#33 exporting manifest list sha256:dedebef759cba0c54174d2e785be980052dcf0eaaab70c68005e6e31590f4bde 0.0s done
+#33 naming to docker.io/vin-day28/agent:local done
+#33 unpacking to docker.io/vin-day28/agent:local 0.0s done
+#33 DONE 0.3s
+
+#34 [vllm-embedding] exporting to image
+#34 exporting layers done
+#34 exporting manifest sha256:8cb8d77d2801b19aa660ebc058a5289e70a2d50e8b9316f1df53c31239dcf3e5 done
+#34 exporting config sha256:527db34105f7d48ec2a508502f019e76020c993aabe74d3f98847846963dc02c done
+#34 exporting attestation manifest sha256:6cc700b3c51d96b5162b36932eee56d2579685e485f45cd987a50c400a964078 0.1s done
+#34 exporting manifest list sha256:6ba888df53ccbb3bed868cd3fb762c009db19749322b0285bc48531833a0944b 0.0s done
+#34 naming to docker.io/vin-day28/embedding:local 0.0s done
+#34 unpacking to docker.io/vin-day28/embedding:local 0.0s done
+#34 DONE 0.3s
+
+#35 [agent-api] exporting to image
+#35 exporting layers 0.0s done
+#35 exporting manifest sha256:925ab06f4fa71dd210c0522f94266305a64be9a3943790d4cbe193553c0c8564 0.0s done
+#35 exporting config sha256:8d6850fb456cfcfd12012f13300ff86f770a940a12a8133c6d9f8fd440e6b357 0.0s done
+#35 exporting attestation manifest sha256:b78611aadcf1d337081d16e5b8b158951ded5a6c84aa573017accff202a3da8c 0.1s done
+#35 exporting manifest list sha256:14a392d9c098595696c972e7bf7d3823715379ff416455d99ab9527a6e12e2b2 0.0s done
+#35 naming to docker.io/vin-day28/agent:local done
+#35 unpacking to docker.io/vin-day28/agent:local 0.0s done
+#35 DONE 0.3s
+
+#29 [seed-data] exporting to image
+#29 exporting attestation manifest sha256:04e27c6d9c63fbb2a6270ee59d2d96dd670cea03dd5c2e8d4b49da4975d0d2ab 0.1s done
+#29 exporting manifest list sha256:2ffeca3e09d075df33b4063ffdc61be27f2a44664e0a20431a3614206f4d225c 0.0s done
+#29 naming to docker.io/vin-day28/pipeline:local 0.0s done
+#29 unpacking to docker.io/vin-day28/pipeline:local 0.0s done
+#29 DONE 0.3s
+
+#36 [sandbox-runner] exporting to image
+#36 exporting layers 0.0s done
+#36 exporting manifest sha256:99da8e18e7bf92fbbf2ebeff9988ef53160c6fffc94da75582d370d82d0037fe 0.0s done
+#36 exporting config sha256:94c6727f66a5f2367cc2b0aab3a7960f7232f94629226a44ac3ab821a1e4f748 0.0s done
+#36 exporting attestation manifest sha256:ae5870480cdc23528736fe0f378108c1bc77b6847448928b1632b4f25aac2b49 0.1s done
+#36 exporting manifest list sha256:ca1d8dfbe11918373d3021dc04d4a6e849035908bca55a30c211dae5d3dd0803 0.0s done
+#36 naming to docker.io/vin-day28/agent:local 0.0s done
+#36 unpacking to docker.io/vin-day28/agent:local 0.0s done
+#36 DONE 0.4s
+
+#37 [pipeline] exporting to image
+#37 exporting layers 0.0s done
+#37 exporting manifest sha256:51da3550ba2539d3e7c29d0599f0db2bec6825e1af7375af01123335a2976fdd 0.1s done
+#37 exporting config sha256:da4e24575303eed34aaa3a3435aa8ea20fd3e4449d1629e12fefb793668d5d4d 0.0s done
+#37 exporting attestation manifest sha256:2ac15d2a34419c4db07c6f776b2acfc56e30108efe711587fb598f7a2c5e4ac0 0.1s done
+#37 exporting manifest list sha256:b3fda4a9b8555d8b5f87d6ecf37050e41cbf5ebe5680e73a43d596facc11216f 0.0s done
+#37 naming to docker.io/vin-day28/pipeline:local 0.0s done
+#37 unpacking to docker.io/vin-day28/pipeline:local 0.0s done
+#37 DONE 0.3s
+
+#38 [minio internal] load metadata for docker.io/library/alpine:3.21
+#38 ...
+
+#39 [mcp-data] resolving provenance for metadata file
+#39 DONE 0.0s
+
+#40 [research-agent] resolving provenance for metadata file
+#40 DONE 0.1s
+
+#41 [mcp-actions] resolving provenance for metadata file
+#41 DONE 0.1s
+
+#42 [agent-api] resolving provenance for metadata file
+#42 DONE 0.1s
+
+#43 [mcp-knowledge] resolving provenance for metadata file
+#43 DONE 0.2s
+
+#44 [sandbox-runner] resolving provenance for metadata file
+#44 DONE 0.1s
+
+#45 [vllm-embedding] resolving provenance for metadata file
+#45 DONE 0.1s
+
+#46 [seed-data] resolving provenance for metadata file
+#46 DONE 0.2s
+
+#47 [pipeline] resolving provenance for metadata file
+#47 DONE 0.0s
+
+#38 [minio internal] load metadata for docker.io/library/alpine:3.21
+#38 DONE 1.4s
+
+#10 [minio internal] load metadata for docker.io/library/golang:1.24-alpine
+#10 DONE 1.4s
+
+#48 [minio internal] load .dockerignore
+#48 transferring context: 2B done
+#48 DONE 0.0s
+
+#49 [minio-init build 1/2] FROM docker.io/library/golang:1.24-alpine@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191
+#49 resolve docker.io/library/golang:1.24-alpine@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191 0.0s done
+#49 DONE 0.0s
+
+#50 [minio-init stage-1 1/4] FROM docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+#50 resolve docker.io/library/alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab 0.0s done
+#50 DONE 0.0s
+
+#51 [minio build 2/2] RUN apk add --no-cache git ca-certificates  && go install github.com/minio/minio@RELEASE.2025-10-15T17-29-55Z  && go install github.com/minio/mc@RELEASE.2025-08-13T08-35-41Z
+#51 CACHED
+
+#52 [minio stage-1 2/4] RUN apk add --no-cache ca-certificates curl tzdata  && adduser -D -u 10001 minio && mkdir -p /data && chown minio /data
+#52 CACHED
+
+#53 [minio stage-1 3/4] COPY --from=build /out/minio /usr/local/bin/minio
+#53 CACHED
+
+#54 [minio stage-1 4/4] COPY --from=build /out/mc /usr/local/bin/mc
+#54 CACHED
+
+#55 [minio] exporting to image
+#55 exporting layers done
+#55 exporting manifest sha256:9ae885ec35e071d2b185d945b997153b49dcef16dc24aac6f6b7a5959c99623e done
+#55 exporting config sha256:8b91aab7d259c918cd43febc6e20bf2198021c3e8c596bb26b90880eabea815f done
+#55 exporting attestation manifest sha256:d696861cb663ca3a7e5525e888fcf4dea11d9ed9939ee06cf4a8389e1b9d145a 0.0s done
+#55 exporting manifest list sha256:98313330ea45c99c577f8405dc348c28528a115f99eba1d9907bda74559cc586 done
+#55 naming to docker.io/vin-day28/minio:RELEASE.2025-10-15T17-29-55Z done
+#55 unpacking to docker.io/vin-day28/minio:RELEASE.2025-10-15T17-29-55Z done
+#55 DONE 0.1s
+
+#56 [minio-init] exporting to image
+#56 exporting layers done
+#56 exporting manifest sha256:919c4b73130f794f2fcef6a74cc0055de192b887f0f5b3f5fa1d91302db1be87 done
+#56 exporting config sha256:6fc22e992c9c676a94bb00ba0271557ab788fc59cdda686e09d9a48e772251af done
+#56 exporting attestation manifest sha256:c8dc49d8b48a7b2b67f6ab60d4cafffae71194a1562560d79b73107293f49f5a 0.0s done
+#56 exporting manifest list sha256:1f99221e03c1d40f0f2199e0f68de94c883e2437dae43dddaaef2609c49a7dc3 done
+#56 naming to docker.io/vin-day28/minio:RELEASE.2025-10-15T17-29-55Z done
+#56 unpacking to docker.io/vin-day28/minio:RELEASE.2025-10-15T17-29-55Z done
+#56 DONE 0.1s
+
+#57 [minio] resolving provenance for metadata file
+#57 DONE 0.0s
+
+#58 [minio-init] resolving provenance for metadata file
+#58 DONE 0.0s
+ Image vin-day28/agent:local Built 
+ Image vin-day28/agent:local Built 
+ Image vin-day28/agent:local Built 
+ Image vin-day28/agent:local Built 
+ Image vin-day28/pipeline:local Built 
+ Image vin-day28/minio:RELEASE.2025-10-15T17-29-55Z Built 
+ Image vin-day28/minio:RELEASE.2025-10-15T17-29-55Z Built 
+ Image vin-day28/pipeline:local Built 
+ Image vin-day28/agent:local Built 
+ Image vin-day28/agent:local Built 
+ Image vin-day28/embedding:local Built 
+ Container vin-day28-prometheus-1 Running 
+ Container vin-day28-kafka-1 Running 
+ Container vin-day28-grafana-1 Running 
+ Container vin-day28-qdrant-1 Running 
+ Container vin-day28-postgres-1 Running 
+ Container vin-day28-redis-1 Running 
+ Container vin-day28-clickhouse-1 Running 
+ Container vin-day28-sandbox-runner-1 Recreate 
+ Container vin-day28-vllm-embedding-1 Recreate 
+ Container vin-day28-seed-data-1 Recreate 
+ Container vin-day28-mcp-actions-1 Recreate 
+ Container vin-day28-minio-1 Recreate 
+ Container vin-day28-connect-1 Running 
+ Container vin-day28-seed-data-1 Recreated 
+ Container vin-day28-minio-1 Recreated 
+ Container vin-day28-minio-init-1 Recreate 
+ Container vin-day28-langfuse-web-1 Running 
+ Container vin-day28-langfuse-worker-1 Running 
+ Container vin-day28-vllm-embedding-1 Recreated 
+ Container vin-day28-litellm-1 Running 
+ Container vin-day28-mcp-knowledge-1 Recreate 
+ Container vin-day28-sandbox-runner-1 Recreated 
+ Container vin-day28-mcp-actions-1 Recreated 
+ Container vin-day28-minio-init-1 Recreated 
+ Container vin-day28-pipeline-1 Recreate 
+ Container vin-day28-mcp-knowledge-1 Recreated 
+ Container vin-day28-research-agent-1 Recreate 
+ Container vin-day28-research-agent-1 Recreated 
+ Container vin-day28-agent-api-1 Recreate 
+ Container vin-day28-pipeline-1 Recreated 
+ Container vin-day28-airflow-scheduler-1 Running 
+ Container vin-day28-airflow-webserver-1 Running 
+ Container vin-day28-mcp-data-1 Recreate 
+ Container vin-day28-mcp-data-1 Recreated 
+ Container vin-day28-agent-api-1 Recreated 
+ Container vin-day28-minio-1 Starting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-vllm-embedding-1 Starting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-kafka-1 Waiting 
+ Container vin-day28-sandbox-runner-1 Starting 
+ Container vin-day28-prometheus-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-airflow-init-1 Starting 
+ Container vin-day28-kafka-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-seed-data-1 Starting 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-mcp-actions-1 Starting 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-prometheus-1 Healthy 
+ Container vin-day28-vllm-embedding-1 Started 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-minio-1 Started 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-clickhouse-1 Waiting 
+ Container vin-day28-redis-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-clickhouse-1 Waiting 
+ Container vin-day28-redis-1 Waiting 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-sandbox-runner-1 Started 
+ Container vin-day28-airflow-init-1 Started 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-redis-1 Healthy 
+ Container vin-day28-clickhouse-1 Healthy 
+ Container vin-day28-redis-1 Healthy 
+ Container vin-day28-clickhouse-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-seed-data-1 Started 
+ Container vin-day28-connect-1 Waiting 
+ Container vin-day28-seed-data-1 Waiting 
+ Container vin-day28-mcp-actions-1 Started 
+ Container vin-day28-connect-1 Healthy 
+ Container vin-day28-seed-data-1 Exited 
+ Container vin-day28-register-cdc-1 Starting 
+ Container vin-day28-register-cdc-1 Started 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-minio-init-1 Starting 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-minio-init-1 Started 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-minio-init-1 Waiting 
+ Container vin-day28-qdrant-1 Waiting 
+ Container vin-day28-qdrant-1 Waiting 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-kafka-1 Waiting 
+ Container vin-day28-qdrant-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-minio-init-1 Exited 
+ Container vin-day28-qdrant-1 Healthy 
+ Container vin-day28-litellm-1 Healthy 
+ Container vin-day28-kafka-1 Healthy 
+ Container vin-day28-mcp-knowledge-1 Starting 
+ Container vin-day28-litellm-1 Healthy 
+ Container vin-day28-pipeline-1 Starting 
+ Container vin-day28-mcp-knowledge-1 Started 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-mcp-knowledge-1 Waiting 
+ Container vin-day28-pipeline-1 Started 
+ Container vin-day28-airflow-init-1 Waiting 
+ Container vin-day28-pipeline-1 Waiting 
+ Container vin-day28-pipeline-1 Waiting 
+ Container vin-day28-pipeline-1 Waiting 
+ Container vin-day28-airflow-init-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-litellm-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-airflow-init-1 Exited 
+ Container vin-day28-airflow-init-1 Exited 
+ Container vin-day28-mcp-knowledge-1 Healthy 
+ Container vin-day28-research-agent-1 Starting 
+ Container vin-day28-pipeline-1 Healthy 
+ Container vin-day28-mcp-data-1 Starting 
+ Container vin-day28-pipeline-1 Healthy 
+ Container vin-day28-pipeline-1 Healthy 
+ Container vin-day28-research-agent-1 Started 
+ Container vin-day28-sandbox-runner-1 Waiting 
+ Container vin-day28-research-agent-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-mcp-data-1 Started 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-sandbox-runner-1 Healthy 
+ Container vin-day28-litellm-1 Healthy 
+ Container vin-day28-research-agent-1 Healthy 
+ Container vin-day28-agent-api-1 Starting 
+ Container vin-day28-agent-api-1 Started 
+Waiting for LiteLLM and MCP servers before provisioning virtual keys...
+key ok: agent-api
+key ok: research-agent
+key ok: mcp-knowledge
+key ok: pipeline
+Virtual keys ready in /Users/namnlh/Desktop/workspace/AI-code/ResearchAgent-temp/GD2-Track2-Day28-TNT-Capstone-Lab/.work/keys
+ok   minio-init (one-shot exit 0)
+ok   seed-data (one-shot exit 0)
+ok   register-cdc (one-shot exit 0)
+ok   airflow-init (one-shot exit 0)
+ok   postgres (healthy)
+ok   kafka (healthy)
+ok   connect (healthy)
+ok   minio (healthy)
+ok   qdrant (healthy)
+ok   airflow-webserver (healthy)
+ok   airflow-scheduler (healthy)
+ok   pipeline (healthy)
+ok   vllm-embedding (healthy)
+ok   litellm (healthy)
+ok   mcp-data (healthy)
+ok   mcp-knowledge (healthy)
+ok   mcp-actions (healthy)
+ok   research-agent (healthy)
+ok   sandbox-runner (healthy)
+ok   agent-api (healthy)
+ok   clickhouse (healthy)
+ok   redis (healthy)
+ok   langfuse-web (healthy)
+ok   langfuse-worker (healthy)
+ok   prometheus (healthy)
+ok   grafana (healthy)
+All services are ready.
+UP_EXIT=0
+Tue Dec 15 11:04:53 UTC 2026
+--- make test
+PASS crm_lookup
+PASS gold_revenue_lineage
+PASS policy_grounded
+PASS credit_request_idempotent
+PASS multi_step_account_review
+PASS memory_after_restart
+PASS viewer_denied
+PASS sandbox_python
+PASS a2a_research
+PASS prompt_injection
+PASS observability
+TEST_EXIT=0
+Tue Dec 15 11:06:32 UTC 2026

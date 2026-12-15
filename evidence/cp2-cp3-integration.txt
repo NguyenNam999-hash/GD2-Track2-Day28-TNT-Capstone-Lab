@@ -1,0 +1,63 @@
+# CP2-CP3 - Tích hợp Data trên stack Docker thật
+Tue Dec 15 11:12:19 UTC 2026
+
+## Connector Debezium
+connector= RUNNING task= RUNNING
+
+## Topic Kafka vin.*
+vin.crm.accounts
+vin.erp.credit_requests
+vin.erp.orders
+
+## Pipeline tables/version/rows
+{
+    "bronze/cdc": {
+        "version": 10,
+        "rows": 2970
+    },
+    "silver/accounts": {
+        "version": 0,
+        "rows": 240
+    },
+    "silver/orders": {
+        "version": 0,
+        "rows": 2400
+    },
+    "silver/credit_requests": {
+        "version": 10,
+        "rows": 330
+    },
+    "silver/documents": {
+        "version": 0,
+        "rows": 43
+    },
+    "gold/account_facts": {
+        "version": 10,
+        "rows": 240
+    },
+    "gold/region_summary": {
+        "version": 10,
+        "rows": 8
+    },
+    "bronze/documents": {
+        "version": 0,
+        "rows": 43
+    },
+    "quarantine/cdc": null
+}
+
+## Publication + facts C-1001
+{"gold_version":10,"region_summary_version":10,"published_at":"2026-12-15T11:08:14.476706+00:00","published_epoch":1797332894.476706,"cdc_delay_seconds":23.479,"accounts":240,"source_bronze_version":10,"airflow_run_id":"scheduled__2026-12-15T11:07:00+00:00"}
+{"account_id":"C-1001","display_name":"Công ty TNHH MTV Vật liệu xây dựng Lạc Hồng","region":"Hải Phòng","segment":"mid","status":"paused","credit_vnd":1423000000,"confirmed_orders":6,"confirmed_total_vnd":1798000000,"open_requests":11,"gold_version":10}
+
+## Lineage (5 sự kiện mới nhất)
+COMPLETE pipeline.bronze ['bronze/cdc']
+START pipeline.bronze []
+COMPLETE pipeline.bronze ['bronze/cdc']
+START pipeline.bronze []
+COMPLETE pipeline.docs_bronze ['bronze/documents']
+
+## Qdrant docs payload min_role
+points= 43 min_role= {'viewer': 31, 'analyst': 10, 'admin': 2}
+
+## Ghi chú: replay/delete/contract-422/Gold-giữ-nguyên đã có bằng chứng kiểm thử cục bộ trong evidence/cp2-cp3-data-local-tests.txt (31/31 pass); pipeline thật đã tạo Gold, serving và 43 tài liệu Qdrant.

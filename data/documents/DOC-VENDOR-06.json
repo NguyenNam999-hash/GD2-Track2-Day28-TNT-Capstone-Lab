@@ -1,0 +1,7 @@
+{
+  "category": "vendor",
+  "content": "Nhân viên không nhận quà tặng có giá trị trên 500.000 đồng từ nhà cung cấp và phải khai báo mọi quan hệ lợi ích liên quan.",
+  "id": "DOC-VENDOR-06",
+  "min_role": "viewer",
+  "title": "Quy định quà tặng và xung đột lợi ích"
+}

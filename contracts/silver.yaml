@@ -1,0 +1,141 @@
+# Hợp đồng dữ liệu (kiểu ODCS) cho tầng Silver CDC.
+# Mỗi kiểm tra là MỘT câu SQL chọn ra các DÒNG VI PHẠM; số dòng trả về là "số dòng vi phạm"
+# (0 = đạt). Bước `contract` chạy mọi kiểm tra; có vi phạm -> HTTP 422, Gold không được công bố,
+# các dòng vi phạm được ghi vào quarantine.
+# View có sẵn: silver_accounts, silver_orders, silver_credit_requests (cột đã ép kiểu, TRY_CAST nên
+# giá trị sai kiểu thành NULL và bị bắt bởi kiểm tra "không null").
+apiVersion: v3.0.0
+kind: DataContract
+id: vin-day28-silver
+name: Silver CRM/ERP
+version: 1.0.0
+status: active
+datasets:
+  - name: accounts
+    view: silver_accounts
+    quality:
+      - id: accounts_not_empty
+        description: Bảng khách hàng không được rỗng
+        type: sql
+        severity: error
+        violations: |
+          SELECT 'table_empty' AS id WHERE (SELECT count(*) FROM silver_accounts) = 0
+      - id: accounts_id_unique
+        description: Mã khách hàng duy nhất
+        type: sql
+        severity: error
+        violations: |
+          SELECT id FROM silver_accounts GROUP BY id HAVING count(*) > 1
+      - id: accounts_id_format
+        description: Mã khách dạng C-<số>
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_accounts WHERE id IS NULL OR NOT regexp_matches(id, '^C-[0-9]+$')
+      - id: accounts_text_not_empty
+        description: Tên và vùng không rỗng
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_accounts
+          WHERE display_name IS NULL OR trim(display_name) = '' OR region IS NULL OR trim(region) = ''
+      - id: accounts_segment_domain
+        description: segment thuộc {sme, mid, enterprise}
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_accounts WHERE segment IS NULL OR segment NOT IN ('sme','mid','enterprise')
+      - id: accounts_status_domain
+        description: status thuộc {active, paused, pending}
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_accounts WHERE status IS NULL OR status NOT IN ('active','paused','pending')
+      - id: accounts_credit_non_negative
+        description: credit_vnd là số không âm
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_accounts WHERE credit_vnd IS NULL OR credit_vnd < 0
+      - id: accounts_credit_within_segment_cap
+        description: Hạn mức không vượt trần phân khúc (sme 400 triệu, mid 2 tỷ, enterprise 10 tỷ)
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_accounts
+          WHERE credit_vnd > CASE segment
+                               WHEN 'sme' THEN 400000000
+                               WHEN 'mid' THEN 2000000000
+                               WHEN 'enterprise' THEN 10000000000
+                             END
+  - name: orders
+    view: silver_orders
+    quality:
+      - id: orders_id_unique
+        description: Mã đơn duy nhất và đúng dạng O-<số>
+        type: sql
+        severity: error
+        violations: |
+          SELECT id FROM silver_orders WHERE id IS NULL OR NOT regexp_matches(id, '^O-[0-9]+$')
+          UNION ALL
+          SELECT id FROM silver_orders GROUP BY id HAVING count(*) > 1
+      - id: orders_account_fk
+        description: account_id tồn tại trong accounts
+        type: sql
+        severity: error
+        violations: |
+          SELECT o.* FROM silver_orders o
+          LEFT JOIN silver_accounts a ON a.id = o.account_id
+          WHERE a.id IS NULL
+      - id: orders_amount_non_negative
+        description: amount_vnd là số không âm
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_orders WHERE amount_vnd IS NULL OR amount_vnd < 0
+      - id: orders_status_domain
+        description: status thuộc {draft, confirmed, paid}
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_orders WHERE status IS NULL OR status NOT IN ('draft','confirmed','paid')
+  - name: credit_requests
+    view: silver_credit_requests
+    quality:
+      - id: requests_id_unique
+        description: Mã yêu cầu duy nhất và đúng dạng R-<số>
+        type: sql
+        severity: error
+        violations: |
+          SELECT id FROM silver_credit_requests WHERE id IS NULL OR NOT regexp_matches(id, '^R-[0-9]+$')
+          UNION ALL
+          SELECT id FROM silver_credit_requests GROUP BY id HAVING count(*) > 1
+      - id: requests_account_fk
+        description: account_id tồn tại trong accounts
+        type: sql
+        severity: error
+        violations: |
+          SELECT r.* FROM silver_credit_requests r
+          LEFT JOIN silver_accounts a ON a.id = r.account_id
+          WHERE a.id IS NULL
+      - id: requests_amount_positive
+        description: requested_vnd > 0
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0
+      - id: requests_status_domain
+        description: status thuộc {submitted, approved, rejected}
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_credit_requests WHERE status IS NULL OR status NOT IN ('submitted','approved','rejected')
+      - id: requests_idempotency_key_valid
+        description: idempotency_key không rỗng và duy nhất
+        type: sql
+        severity: error
+        violations: |
+          SELECT * FROM silver_credit_requests WHERE idempotency_key IS NULL OR trim(idempotency_key) = ''
+          UNION ALL
+          SELECT * FROM silver_credit_requests
+          WHERE idempotency_key IN (SELECT idempotency_key FROM silver_credit_requests GROUP BY idempotency_key HAVING count(*) > 1)

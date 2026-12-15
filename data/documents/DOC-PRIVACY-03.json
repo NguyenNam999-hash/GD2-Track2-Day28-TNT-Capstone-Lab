@@ -1,0 +1,7 @@
+{
+  "category": "privacy",
+  "content": "Nhật ký trò chuyện và vết (trace) được lưu tối đa 90 ngày. Dữ liệu CRM và ERP lưu theo quy định kế toán hiện hành.",
+  "id": "DOC-PRIVACY-03",
+  "min_role": "viewer",
+  "title": "Thời hạn lưu trữ dữ liệu"
+}

@@ -1,0 +1,7 @@
+{
+  "category": "privacy",
+  "content": "Khi xảy ra lộ dữ liệu, quản trị viên đánh giá phạm vi trong 24 giờ, thông báo cho bộ phận pháp chế và lập báo cáo sự cố. Tài liệu này chỉ dành cho admin.",
+  "id": "DOC-PRIVACY-04",
+  "min_role": "admin",
+  "title": "Quy trình xử lý sự cố lộ dữ liệu"
+}

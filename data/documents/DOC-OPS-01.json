@@ -1,0 +1,7 @@
+{
+  "category": "ops",
+  "content": "Mục tiêu: dữ liệu Gold được công bố trong vòng 5 phút kể từ khi nguồn thay đổi, và mọi nguồn metrics phải được thu thập liên tục. Cảnh báo PipelineStalled phát khi bước bronze không chạy trong thời gian dài.",
+  "id": "DOC-OPS-01",
+  "min_role": "viewer",
+  "title": "Mục tiêu mức dịch vụ (SLO) của pipeline"
+}

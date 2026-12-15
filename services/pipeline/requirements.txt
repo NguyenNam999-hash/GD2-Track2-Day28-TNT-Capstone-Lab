@@ -1,0 +1,12 @@
+# Phiên bản đã được kiểm thử cục bộ (tests/data) với Python 3.12
+fastapi==0.168.1
+uvicorn[standard]==0.57.0
+duckdb==2.0.1
+deltalake==1.7.0
+pyarrow==26.0.1
+boto3==1.45.0
+httpx==0.29.0
+pyyaml==6.0.5
+prometheus-client==0.26.0
+psycopg[binary]==3.3.10
+confluent-kafka==2.16.2

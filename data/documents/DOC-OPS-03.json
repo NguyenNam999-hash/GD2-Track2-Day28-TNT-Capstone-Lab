@@ -1,0 +1,7 @@
+{
+  "category": "ops",
+  "content": "Postgres được sao lưu hằng ngày; lakehouse trên MinIO có thể dựng lại từ Kafka và Bronze. Khi phục hồi cần kiểm tra lại offset đã xử lý để không nạp trùng sự kiện.",
+  "id": "DOC-OPS-03",
+  "min_role": "analyst",
+  "title": "Sao lưu và phục hồi"
+}

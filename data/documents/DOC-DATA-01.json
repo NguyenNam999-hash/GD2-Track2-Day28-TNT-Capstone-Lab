@@ -1,0 +1,7 @@
+{
+  "category": "data",
+  "content": "Dữ liệu từ CRM và ERP được thu bằng CDC vào Kafka rồi ghi vào ba tầng: Bronze giữ nguyên từng sự kiện thay đổi, Silver giữ bản mới nhất của mỗi bản ghi và loại bản ghi đã xóa, Gold là số liệu tổng hợp theo khách và theo vùng. Mỗi lần công bố Gold có một phiên bản (gold_version).",
+  "id": "DOC-DATA-01",
+  "min_role": "viewer",
+  "title": "Kiến trúc dữ liệu Bronze, Silver, Gold"
+}

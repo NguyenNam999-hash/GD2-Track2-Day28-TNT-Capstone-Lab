@@ -1,0 +1,7 @@
+{
+  "category": "credit",
+  "content": "Một yêu cầu đơn lẻ phải có số tiền lớn hơn 0 và không vượt 5.000.000.000 VND (5 tỷ đồng). Yêu cầu vượt ngưỡng này bị hệ thống từ chối ngay ở bước kiểm tra, không chuyển sang bước duyệt.",
+  "id": "DOC-CREDIT-06",
+  "min_role": "viewer",
+  "title": "Giới hạn một yêu cầu nâng hạn mức"
+}

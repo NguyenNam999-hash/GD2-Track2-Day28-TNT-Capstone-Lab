@@ -1,0 +1,7 @@
+{
+  "category": "order",
+  "content": "Cuối mỗi tháng, bộ phận vận hành đối soát tổng giá trị đơn confirmed và paid giữa ERP và lớp Gold. Chênh lệch phải được giải trình trước ngày làm việc thứ ba của tháng kế tiếp.",
+  "id": "DOC-ORDER-06",
+  "min_role": "analyst",
+  "title": "Đối soát đơn hàng cuối tháng"
+}

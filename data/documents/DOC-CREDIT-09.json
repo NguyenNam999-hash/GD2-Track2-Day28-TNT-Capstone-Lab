@@ -1,0 +1,7 @@
+{
+  "category": "credit",
+  "content": "Hạn mức của khách enterprise được rà soát mỗi quý, khách mid mỗi nửa năm và khách sme mỗi năm. Kết quả rà soát được lưu cùng yêu cầu điều chỉnh và phải có người phê duyệt trước khi áp dụng.",
+  "id": "DOC-CREDIT-09",
+  "min_role": "analyst",
+  "title": "Rà soát hạn mức định kỳ"
+}

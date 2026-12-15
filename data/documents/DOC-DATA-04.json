@@ -1,0 +1,7 @@
+{
+  "category": "data",
+  "content": "Mỗi bước pipeline ghi sự kiện OpenLineage (START, COMPLETE hoặc FAIL) kèm số dòng đầu ra. Người dùng có thể xem các lần chạy gần nhất để biết số liệu được tạo từ bước nào và vào lúc nào.",
+  "id": "DOC-DATA-04",
+  "min_role": "viewer",
+  "title": "Nguồn gốc dữ liệu (lineage)"
+}

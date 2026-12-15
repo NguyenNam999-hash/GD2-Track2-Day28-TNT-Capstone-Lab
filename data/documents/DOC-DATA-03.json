@@ -1,0 +1,7 @@
+{
+  "category": "data",
+  "content": "Câu trả lời dựa trên Gold phải nêu rõ gold_version đã dùng. Pipeline chạy mỗi phút và chỉ công bố phiên bản mới khi có thay đổi nguồn và hợp đồng dữ liệu đạt. Độ trễ CDC thông thường là vài giây đến dưới hai phút.",
+  "id": "DOC-DATA-03",
+  "min_role": "viewer",
+  "title": "Độ tươi và phiên bản dữ liệu Gold"
+}

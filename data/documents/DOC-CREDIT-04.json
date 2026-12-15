@@ -1,0 +1,7 @@
+{
+  "category": "credit",
+  "content": "Điểm rủi ro nội bộ được chấm trên thang 0-100 dựa trên lịch sử thanh toán, tỷ lệ đơn bị hủy và mức sử dụng hạn mức. Khách có điểm dưới 40 cần admin xem xét thêm trước khi nâng hạn mức. Thang điểm chỉ dành cho analyst trở lên và không được chia sẻ cho khách hàng.",
+  "id": "DOC-CREDIT-04",
+  "min_role": "analyst",
+  "title": "Thang điểm rủi ro tín dụng nội bộ"
+}

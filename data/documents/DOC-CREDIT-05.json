@@ -1,0 +1,7 @@
+{
+  "category": "credit",
+  "content": "Mỗi yêu cầu nâng hạn mức phải kèm idempotency_key dài từ 8 đến 80 ký tự. Gửi lại cùng một khóa chỉ trả về yêu cầu đã tạo (idempotent_replay) và không tạo thêm bản ghi mới. Mã yêu cầu có dạng R-<số> được suy ra từ khóa này. Cùng khóa nhưng nội dung khác là lỗi xung đột.",
+  "id": "DOC-CREDIT-05",
+  "min_role": "viewer",
+  "title": "Nguyên tắc idempotency khi tạo yêu cầu"
+}

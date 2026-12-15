@@ -1,0 +1,7 @@
+{
+  "category": "order",
+  "content": "Khách thanh toán trong 10 ngày kể từ ngày xác nhận đơn được chiết khấu 1,5% giá trị đơn. Chiết khấu không áp dụng cho đơn đã bị điều chỉnh hoặc đơn của tài khoản đang ở trạng thái paused.",
+  "id": "DOC-ORDER-05",
+  "min_role": "viewer",
+  "title": "Chính sách chiết khấu thanh toán sớm"
+}

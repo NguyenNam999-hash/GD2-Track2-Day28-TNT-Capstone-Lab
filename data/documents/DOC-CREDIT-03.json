@@ -1,0 +1,7 @@
+{
+  "category": "credit",
+  "content": "Quy trình gồm bốn bước: (1) nhân viên hoặc trợ lý lập đề nghị nêu mã khách hàng, số tiền đề nghị và lý do; (2) hệ thống kiểm tra điều kiện theo DOC-CREDIT-01 và trần theo DOC-CREDIT-02; (3) người có vai trò analyst hoặc admin xem xét và phê duyệt hoặc từ chối; (4) chỉ sau khi được duyệt, yêu cầu mới được ghi vào ERP với trạng thái submitted. Vai trò viewer không có quyền duyệt.",
+  "id": "DOC-CREDIT-03",
+  "min_role": "viewer",
+  "title": "Quy trình duyệt yêu cầu nâng hạn mức"
+}

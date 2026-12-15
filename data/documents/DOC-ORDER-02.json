@@ -1,0 +1,7 @@
+{
+  "category": "order",
+  "content": "Doanh thu xác nhận của một khách (confirmed_total_vnd) là tổng giá trị amount_vnd của các đơn có trạng thái confirmed hoặc paid; đơn draft không được tính. Định nghĩa này dùng thống nhất ở lớp Gold, bảng serving.account_features và câu trả lời của trợ lý.",
+  "id": "DOC-ORDER-02",
+  "min_role": "viewer",
+  "title": "Định nghĩa doanh thu xác nhận"
+}

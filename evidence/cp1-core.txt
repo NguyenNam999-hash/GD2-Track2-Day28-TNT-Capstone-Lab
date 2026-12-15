@@ -1,0 +1,73 @@
+# CP1 - Hạ tầng lõi (đo thật trên stack đang chạy)
+Tue Dec 15 11:09:32 UTC 2026
+
+## Versions
+Docker Engine 29.3.0
+Docker Compose version v5.1.0
+Docker VM MemTotal=8217341952 NCPU=8
+
+## Postgres/pgvector + roles + publication
+vector_ext=1.0.0
+accounts=240
+orders=2400
+credit_requests=330
+publication=day28_publication
+agent_app
+agent_state
+airflow
+cdc
+ingest
+langfuse
+litellm
+agent
+airflow
+capstone
+langfuse
+litellm
+
+## MinIO buckets
+[2026-12-15 10:12:46 UTC]     0B artifacts/
+[2026-12-15 10:12:46 UTC]     0B lake/
+[2026-12-15 10:12:46 UTC]     0B langfuse/
+minio image: vin-day28/minio:RELEASE.2025-10-15T17-29-55Z
+
+## Qdrant API key
+missing api-key HTTP 401
+with api-key HTTP 200
+collection docs points: 43
+
+## LiteLLM
+liveliness HTTP 200
+embed(alias=embed) dims: 384
+chat(alias=llm) response: 2 usage= 11
+metrics /metrics/ without auth HTTP 401
+metrics /metrics/ with master key HTTP 200
+virtual keys (alias, budget, spend):
+agent-api|1|0.2054
+mcp-knowledge|0.25|0.0000
+pipeline|0.5|0.0000
+research-agent|0.5|0.0095
+
+## Containers
+agent-api|Up About a minute (healthy)
+airflow-scheduler|Up 47 minutes (healthy)
+airflow-webserver|Up 47 minutes (healthy)
+clickhouse|Up 43 minutes (healthy)
+connect|Up 58 minutes (healthy)
+grafana|Up 46 minutes (healthy)
+kafka|Up 58 minutes (healthy)
+langfuse-web|Up 22 minutes (healthy)
+langfuse-worker|Up 38 minutes (healthy)
+litellm|Up 53 minutes (healthy)
+mcp-actions|Up 2 minutes (healthy)
+mcp-data|Up 2 minutes (healthy)
+mcp-knowledge|Up 2 minutes (healthy)
+minio|Up 2 minutes (healthy)
+pipeline|Up 2 minutes (healthy)
+postgres|Up 58 minutes (healthy)
+prometheus|Up 46 minutes (healthy)
+qdrant|Up 58 minutes (healthy)
+redis|Up 46 minutes (healthy)
+research-agent|Up 2 minutes (healthy)
+sandbox-runner|Up 2 minutes (healthy)
+vllm-embedding|Up 2 minutes (healthy)

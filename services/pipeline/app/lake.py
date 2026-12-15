@@ -123,4 +123,5 @@ class Lake:
 def _is_missing(exc: Exception) -> bool:
     text = f"{type(exc).__name__} {exc}".lower()
     return any(t in text for t in ("not a delta table", "notatable", "no such file", "not found",
-                                   "nosuchkey", "does not exist", "no files in log", "no log files"))
+                                   "nosuchkey", "does not exist", "no files in log", "no log files",
+                                   "no table version found", "tablenotfound", "table version"))

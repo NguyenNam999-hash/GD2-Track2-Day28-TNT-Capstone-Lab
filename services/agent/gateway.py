@@ -2,6 +2,7 @@ import json
 import os
 from uuid import uuid4
 
+import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
@@ -18,10 +19,11 @@ def gateway_headers(user, key):
 async def gateway(user, callback):
     url = os.getenv("LITELLM_URL", "http://litellm:4000") + "/mcp"
     headers = gateway_headers(user, os.environ["LITELLM_VIRTUAL_KEY"])
-    async with streamable_http_client(url, headers=headers) as (reader, writer, _):
-        async with ClientSession(reader, writer) as session:
-            await session.initialize()
-            return await callback(session)
+    async with httpx.AsyncClient(headers=headers, timeout=60) as http_client:
+        async with streamable_http_client(url, http_client=http_client) as (reader, writer, _):
+            async with ClientSession(reader, writer) as session:
+                await session.initialize()
+                return await callback(session)
 
 
 async def catalog(user):

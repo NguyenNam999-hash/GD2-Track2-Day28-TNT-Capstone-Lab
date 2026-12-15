@@ -41,6 +41,7 @@ Ghi chú:
 | 28107 | qdrant | Vector DB, cần header `api-key` |
 | 28108 | litellm | Gateway alias `llm`/`embed`, `/mcp` |
 | 28109 | langfuse-web | Trace UI/API |
+| 28110 | postgres | Bind `127.0.0.1`, phục vụ `make test` đối chiếu SQL trực tiếp |
 | 28111 | research-agent | A2A agent card + JSON-RPC |
 | 28112 | mcp-data | MCP streamable HTTP `/mcp` |
 | 28113 | mcp-knowledge | MCP streamable HTTP `/mcp` |
@@ -77,6 +78,7 @@ Chi tiết deliverables và thứ tự phối hợp: `CHIA_VIEC.md`.
 - Không commit `.env`, `.llm.env`, khóa/token; repo công khai. `init-env.sh` sinh secret >= 24 ký tự, riêng khóa Langfuse đúng định dạng.
 - Quyền hạn được kiểm ở backend và kiểm lại ở từng MCP server; viewer không được ghi ERP.
 - Trên macOS/Windows không có gVisor `runsc`: `sandbox-runner` dùng `runc` + cờ cứng hoá (`network none`, `read_only`, `cap_drop ALL`, `no-new-privileges`, user 65534, giới hạn pids/RAM/CPU, tmpfs noexec) và ghi rõ trong báo cáo.
+- Service `vllm-embedding` dùng máy chủ ONNX nhẹ (`services/embedding-server`, cùng hợp đồng OpenAI `/v1/embeddings`, 384 chiều, alias LiteLLM `embed`) vì `vllm-openai-cpu` cần ~3.5 GiB RAM, vượt 8 GiB cấp cho Docker Desktop tại máy chạy thử; đổi lại bằng image vLLM trên máy >= 12 GiB nếu cần.
 - Sandbox mount `/var/run/docker.sock`: rủi ro đã biết, chỉ dùng cho lab đơn người dùng; người gọi không được chọn image/mount/mạng.
 - LiteLLM scrape `/metrics/` (có `/` cuối). Alert `PipelineStalled` dùng heartbeat bước `bronze`, không dùng thời điểm publish cuối.
 - Xem thêm lỗi thực tế đã gặp trong `TROUBLESHOOTING.md`.

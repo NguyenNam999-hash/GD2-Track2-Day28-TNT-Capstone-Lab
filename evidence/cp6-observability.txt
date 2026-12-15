@@ -1,0 +1,99 @@
+# CP6 - Quan sát (Prometheus/Grafana/Langfuse/SLO) - đo thật
+Tue Dec 15 11:10:12 UTC 2026
+
+## Prometheus targets
+up=10/10
+agent-api up http://agent-api:8000/metrics
+litellm up http://litellm:4000/metrics/
+mcp-actions up http://mcp-actions:8000/metrics
+mcp-data up http://mcp-data:8000/metrics
+mcp-knowledge up http://mcp-knowledge:8000/metrics
+pipeline up http://pipeline:8000/metrics
+prometheus up http://prometheus:9090/metrics
+qdrant up http://qdrant:6333/metrics
+research-agent up http://research-agent:8000/metrics
+sandbox-runner up http://sandbox-runner:8000/metrics
+
+## Prometheus rules
+day28-slo day28:chat_success_ratio_1h recording ok 
+day28-slo day28:chat_latency_p95_5m recording ok 
+day28-slo ChatAvailabilityLow alerting ok firing
+day28-slo AgentLatencyHigh alerting ok inactive
+day28-slo PipelineStalled alerting ok inactive
+day28-slo PipelineErrors alerting ok inactive
+day28-slo ScrapeDown alerting ok inactive
+
+## Alert đang firing (có thể gồm ChatAvailabilityLow do vài lỗi 429/503 thật khi thử tải trong phiên phát triển)
+active_alerts=1
+ChatAvailabilityLow firing 9.786813672946033e-01
+
+## Grafana dashboard
+uid=day28-overview
+panels=14
+- Targets Up: ['10']
+- LLM Spend (USD): ['0.21490829999999977']
+- Gold Version: ['10']
+- Gold Publish / CDC: ['1797332894.476706']
+- CDC Delay: ['23.479']
+- Chat Availability 1h: ['0.9786813672946033']
+- Chat Outcomes /s: ['0.07586128419361178']
+- Agent vs LiteLLM Latency p95: ['10', '1.9403846153846152']
+- LLM Tokens In/Out: ['497034', '26916', '523950']
+- Tool Denied by Role & Pipeline Steps: ['9.204451318111518', '14.15712839504231']
+- Sandbox & A2A Runs: ['6.067279386980068', '5.115958452091558']
+- Scrape Targets Up/Down: ['1']
+- Pipeline Steps & Chat Throughput: ['0.017240963149165362', '0.09158583658047677']
+- Publish Freshness & Chat p95: ['118.51229405403137', '10']
+
+## Langfuse trace agent-chat + observation tool + LiteLLM generation
+trace_id=5ed16778e67642ff5c3b1e9cc525a7db
+trace agent-chat analyst:3e1637ec-67e0-419e-8d8b-bdea852bbcef observations=1
+trace agent-chat analyst:3e1637ec-67e0-419e-8d8b-bdea852bbcef observations=2
+trace agent-chat analyst:6d986287-35a9-478c-9179-c785cf8f397a observations=2
+obs GENERATION litellm:agent-api DEFAULT
+obs GENERATION litellm:agent-api DEFAULT
+
+## Thử kích hoạt alert ScrapeDown: dừng research-agent ~75s
+ Container vin-day28-research-agent-1 Stopping 
+ Container vin-day28-research-agent-1 Stopped 
+Tue Dec 15 11:10:14 UTC 2026
+active_alerts=2
+ChatAvailabilityLow firing None
+ScrapeDown firing research-agent
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-qdrant-1 Waiting 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-qdrant-1 Healthy 
+ Container vin-day28-litellm-1 Healthy 
+ Container vin-day28-mcp-knowledge-1 Waiting 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-mcp-knowledge-1 Healthy 
+ Container vin-day28-litellm-1 Healthy 
+ Container vin-day28-research-agent-1 Starting 
+ Container vin-day28-research-agent-1 Started 
+Tue Dec 15 11:11:52 UTC 2026
+-- sau khi bật lại research-agent:
+research-agent Up 20 seconds (healthy)
+active_alerts=2
+ChatAvailabilityLow firing
+ScrapeDown firing
+
+## SLO PipelineStalled dùng heartbeat bronze (không báo sai khi nhàn rỗi)
+increase_bronze_ok_15m= 14.15720792893531
+
+## Kiểm tra bổ sung Tue Dec 15 11:12:29 UTC 2026
+-- Prometheus target research-agent và alerts sau khi bật lại:
+research-agent up
+active_alerts=1
+ChatAvailabilityLow firing None
+-- Trace agent-chat thủ công có span tool:
+tool_observation= SPAN tool:get_document traceId= 0f1f5b57-bb8f-4f24-84f9-740e6da01e2f
+trace= agent-chat sessionId= analyst:3e1637ec-67e0-419e-8d8b-bdea852bbcef
+trace_observations= ['tool:get_document']
+
+## Trạng thái alert cuối Tue Dec 15 11:15:24 UTC 2026
+active_alerts=1
+ChatAvailabilityLow firing None

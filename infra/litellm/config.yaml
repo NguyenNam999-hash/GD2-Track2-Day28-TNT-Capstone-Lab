@@ -7,7 +7,7 @@ model_list:
     litellm_params:
       model: openai/embed
       api_base: http://vllm-embedding:8000/v1
-      api_key: dummy
+      api_key: local-embedding
       model_info:
         mode: embedding
         input_cost_per_token: 0
@@ -20,7 +20,22 @@ general_settings:
 litellm_settings:
   drop_params: true
   success_callback: ["prometheus", "langfuse"]
+  failure_callback: ["langfuse"]
 
 router_settings:
   num_retries: 1
   timeout: 60
+
+mcp_servers:
+  data:
+    url: http://mcp-data:8000/mcp
+    transport: http
+    auth_type: none
+  knowledge:
+    url: http://mcp-knowledge:8000/mcp
+    transport: http
+    auth_type: none
+  actions:
+    url: http://mcp-actions:8000/mcp
+    transport: http
+    auth_type: none

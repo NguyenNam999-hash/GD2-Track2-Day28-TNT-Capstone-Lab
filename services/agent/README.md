@@ -20,3 +20,11 @@ Trên máy có runtime `runsc`, runner chọn gVisor. Trên Docker Desktop Windo
 Đặt `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY` và `LANGFUSE_SECRET_KEY` cho trace `agent-chat` của Agent API. Agent ghi tên trace, session và kết quả xử lý, còn LiteLLM gửi trace mô hình qua callback.
 
 Makefile của Platform có thể gọi `python tests/run_acceptance.py` từ thư mục gốc sau khi stack sẵn sàng. Bộ chạy cần `ANALYST_PASSWORD`, `VIEWER_PASSWORD`, `ACCEPTANCE_DATABASE_URL` (DSN có quyền đọc ERP), `LANGFUSE_PUBLIC_URL`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` và quyền restart service `agent-api` qua Docker Compose. Nếu chạy test trong container, cần chọn đường chạy có thể kiểm tra cả restart và log. Đặt `ACCEPTANCE_INJECTION_DOC` nếu Data dùng mã tài liệu khác ví dụ trong đề. Dữ liệu ERP dùng trong bài kiểm thử được giữ lại để đối chiếu.
+
+Tích hợp thực tế (đã kiểm chứng trên stack Docker, xem `evidence/cp4-cp5-real-stack.txt`):
+
+- `make up` gọi `scripts/provision-keys.sh` để chạy `gateway_keys.py` cấp virtual key LiteLLM riêng (`agent-api`, `research-agent`, `mcp-knowledge`, `pipeline`) vào `.work/keys/*.env` (chmod 600, gitignored); các service đọc key lúc khởi động, không nhúng key vào compose.
+- Agent gọi MCP qua LiteLLM `/mcp` bằng header `x-litellm-api-key` và `x-mcp-<server>-authorization`; MCP SDK 1.30 dùng `httpx.AsyncClient(headers=...)` truyền `http_client` cho `streamable_http_client`.
+- `mcp-knowledge` lọc `min_role` trong truy vấn Qdrant (`viewer`/`research` chỉ thấy 31 tài liệu viewer, `analyst` 41, `admin` 43) và trả payload có cả `doc_id` lẫn alias `id`; `get_document` lọc theo `doc_id`/`id`.
+- `agent-api` ghi trace `agent-chat` kèm span `tool:<tên>` lên Langfuse; LiteLLM gửi generation traces; retry 429/503 có backoff cho LLM free-tier.
+- Mỗi MCP server có `/metrics` (Prometheus scrape được) ngoài `/health`; sandbox probe trả `{"kernel": "...","runtime":"runc"}` trên macOS (không có `runsc`).

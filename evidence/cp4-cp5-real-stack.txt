@@ -1,0 +1,70 @@
+# CP4-CP5 - Bằng chứng tích hợp thật trên stack Docker (Gateway/MCP/A2A/Agent/Sandbox)
+Thời điểm bắt đầu (UTC): 2026-12-15T16:31:37.486033+00:00
+
+## 1. Agent API auth + ma trận quyền backend
+POST /auth/login analyst/viewer: 200 (token nhan duoc, khong in gia tri)
+POST /auth/login sai: 401
+POST /tools/call khong token: 401
+viewer /tools/call read_erp: 403
+viewer /tools/call create_credit_request: 403
+viewer /chat/resume: 403
+analyst /tools/call read_crm: 200 rows= 1 first_id= C-1001
+analyst /tools/call read_erp: 200 rows= 1
+analyst /sandbox/probe: 200 {"kernel": "6.12.76-linuxkit", "runtime": "runc"}
+
+## 2. Thread isolation + checkpoint sau restart
+thread analyst tim thay: 3e1637ec-67e0-419e-8d8b-bdea852bbcef
+analyst GET /threads/{id}: 200 messages= 2 has_checkpoint= True
+viewer GET /threads/{id} cua analyst: 404 (404 = co lap)
+
+## 3. MCP server streamable HTTP: tools + JWT 2 lớp + idempotent + lọc min_role Qdrant
+tools/data: ['describe_dataset', 'read_crm', 'read_erp', 'query_gold', 'get_lineage']
+tools/knowledge: ['search_documents', 'get_document']
+tools/actions: ['create_credit_request']
+mcp-data viewer read_erp isError= True | Error executing tool read_erp: 403: Vai trò không có quyền gọi công cụ
+mcp-data analyst read_crm isError= False | {
+  "rows": [
+    {
+      "id": "C-1001",
+      "display_name": "Công ty TNHH MTV Vật liệu xây dựng Lạc Hồng",
+      "region": "Hải Phòng",
+      "segment": "mi
+search_documents role=viewer count=31 roles=['viewer'] sample_ids=['DOC-CREDIT-01', 'DOC-CREDIT-02', 'DOC-CREDIT-03', 'DOC-CREDIT-06', 'DOC-ORDER-05']
+search_documents role=research count=31 roles=['viewer'] sample_ids=['DOC-CREDIT-01', 'DOC-CREDIT-02', 'DOC-CREDIT-03', 'DOC-CREDIT-06', 'DOC-ORDER-05']
+search_documents role=analyst count=41 roles=['analyst', 'viewer'] sample_ids=['DOC-CREDIT-01', 'DOC-CREDIT-02', 'DOC-CREDIT-08', 'DOC-CREDIT-04', 'DOC-CREDIT-03']
+search_documents role=admin count=43 roles=['admin', 'analyst', 'viewer'] sample_ids=['DOC-CREDIT-01', 'DOC-CREDIT-02', 'DOC-CREDIT-08', 'DOC-CREDIT-04', 'DOC-CREDIT-03']
+get_document DOC-CREDIT-04 role=viewer hits=0 id=None min_role=None
+get_document DOC-CREDIT-04 role=analyst hits=1 id=DOC-CREDIT-04 min_role=analyst
+mcp-actions viewer isError= True | Error executing tool create_credit_request: 403: Vai trò không có quyền gọi công cụ
+mcp-actions analyst chua duyet isError= True | Error executing tool create_credit_request: Chưa có phê duyệt hợp lệ cho yêu cầu
+mcp-actions approved lan 1 isError=False result={'request_id': 'R-63534637805063648304044164697812201', 'status': 'submitted', 'created': True, 'idempotent_replay': False}
+mcp-actions approved lan 2 isError=False result={'request_id': 'R-63534637805063648304044164697812201', 'status': 'submitted', 'created': False, 'idempotent_replay': True}
+mcp-actions no token isError= True
+
+## 4. Research Agent A2A: card công khai, auth, vòng đời task, artifact
+GET agent-card: 200 Research Agent 0.3.0 ['policy']
+POST / khong token: 401
+POST / sai token: 401
+JSON-RPC method la: 200 {"jsonrpc": "2.0", "id": "1", "error": {"code": -32601, "message": "Phương thức không hỗ trợ"}}
+message/send blocking: 200 state= completed artifacts= ['answer', 'sources']
+answer trich: Trần hạn mức tín dụng tối đa theo từng phân khúc khách hàng được quy định như sau:
+
+* **Phân khúc SME:** 400.000.000 VND (400 triệu đồng) [DOC-CREDIT-02].
+* **Phân khúc Mid:** 2.000.000.000 VND (2 tỷ đồng) [DOC-CREDIT-02].
+* **Phân khúc Enterprise:** 10.000.000.000 VND (10 tỷ đồng) [DOC-CREDIT-02].
+
+Mọi yêu cầu khiến hạn mức vượt quá trần của phân khúc đều sẽ bị từ chối, kể cả khi đã có phê duyệt cấp cao [DOC-CREDIT-
+sources: {'sources': ['DOC-CREDIT-02', 'DOC-CREDIT-01', 'DOC-CREDIT-03', 'DOC-CREDIT-10', 'DOC-CREDIT-06', 'DOC-VENDOR-07']}
+tasks/get: 200 state= completed
+
+## 5. Sandbox-runner: chạy bình thường, mã thoát khác 0, timeout, chặn mạng
+ok HTTP 200 exit= 0 timed_out= False runtime= runc stdout= '42\n' stderr= ''
+exit3 HTTP 200 exit= 3 timed_out= False runtime= runc stdout= '' stderr= ''
+timeout HTTP 200 exit= 137 timed_out= True runtime= runc stdout= '' stderr= ''
+network HTTP 200 exit= 1 timed_out= False runtime= runc stdout= '' stderr= 'Traceback (most recent call last):\n  File "<string>", line 1, in <module>\n  File "/usr/local/lib/pyt'
+
+## 6. Metrics bắt buộc trên các service
+agent-api metrics: ['day28_agent_chat_seconds_bucket', 'day28_agent_chat_seconds_count', 'day28_agent_chat_seconds_created', 'day28_agent_chat_seconds_sum', 'day28_agent_chats_created', 'day28_agent_chats_total', 'day28_agent_tool_denied_created', 'day28_agent_tool_denied_total']
+research-agent metrics: ['day28_a2a_tasks_created', 'day28_a2a_tasks_total']
+sandbox-runner metrics: ['day28_sandbox_runs_created', 'day28_sandbox_runs_total']
+Thời điểm kết thúc (UTC): 2026-12-15T16:32:32.783852+00:00

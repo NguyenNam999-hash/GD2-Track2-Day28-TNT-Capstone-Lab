@@ -1,0 +1,78 @@
+# CP2-CP3 - Bằng chứng thật trên stack Docker (replay/delete/contract-422/republish/lineage/Qdrant)
+Thời điểm bắt đầu (UTC): 2026-12-15T16:26:28.057385+00:00
+
+## 1. Bộ sinh dữ liệu xác định (2 lần chạy cùng seed)
+lan 1: seed=28 accounts=240 orders=2400 credit_requests=320 sha256=898f24a64d8eed2261b08098c78473396ac5654b863c994d4adfc670d236c1d6
+lan 2: seed=28 accounts=240 orders=2400 credit_requests=320 sha256=898f24a64d8eed2261b08098c78473396ac5654b863c994d4adfc670d236c1d6
+
+## 2. Connector Debezium / topic Kafka / snapshot
+connector: RUNNING task: RUNNING
+topics vin.*: ['vin.crm.accounts', 'vin.erp.credit_requests', 'vin.erp.orders']
+snapshot counts: accounts=240 orders=2400 credit_requests=330
+
+## 3. Replay Bronze không trùng (gọi /steps/bronze 2 lần khi không có sự kiện mới)
+bronze lan 1: HTTP 200 {"step": "bronze", "changed": false, "rows": 0, "quarantined": 0, "pending_publish": false, "bronze_version": 10}
+bronze lan 2: HTTP 200 {"step": "bronze", "changed": false, "rows": 0, "quarantined": 0, "pending_publish": false, "bronze_version": 10}
+bronze/cdc truoc: {'version': 10, 'rows': 2970} sau: {'version': 10, 'rows': 2970}
+
+## 4. Contract violation: sửa credit_vnd vượt trần phân khúc mid (2 tỷ) -> 422, không publish
+baseline publication: {"gold_version": 10, "region_summary_version": 10, "published_at": "2026-12-15T11:08:14.476706+00:00", "published_epoch": 1797332894.476706, "cdc_delay_seconds": 23.479, "accounts": 240, "source_bronze_version": 10, "airflow_run_id": "scheduled__2026-12-15T11:07:00+00:00"}
+baseline facts: {"account_id": "C-1001", "display_name": "Công ty TNHH MTV Vật liệu xây dựng Lạc Hồng", "region": "Hải Phòng", "segment": "mid", "status": "paused", "credit_vnd": 1423000000, "confirmed_orders": 6, "confirmed_total_vnd": 1798000000, "open_requests": 11, "gold_version": 10}
+baseline serving (credit_vnd|gold_version): 1423000000|10
+credit_vnd goc: 1423000000
+da UPDATE crm.accounts C-1001 credit_vnd=2500000000 (tran mid=2000000000)
+thời điểm vi phạm (UTC): 2026-12-15T16:26:34.176482+00:00
+  [contract silver ok=false] ok after 33s
+contract latest silver: {"step": "contract", "ok": false, "checked_at": "2026-12-15T16:27:05.680361+00:00", "versions": null}
+chi tiet vi pham: {"accounts_credit_within_segment_cap": 1}
+POST /steps/contract HTTP 422 {"step": "contract", "message": "1 kiểm tra hợp đồng dữ liệu vi phạm; Gold/Qdrant giữ nguyên phiên bản đã công bố", "failed": [{"id": "accounts_credit_within_segment_cap", "dataset": "accounts", "description": "Hạn mức không vượt trần phân khúc (sme 400 triệu, mid 2 tỷ, enterprise 10 tỷ)", "violations": 1}]}
+sau vi pham publication: {"gold_version": 10, "region_summary_version": 10, "published_at": "2026-12-15T11:08:14.476706+00:00", "published_epoch": 1797332894.476706, "cdc_delay_seconds": 23.479, "accounts": 240, "source_bronze_version": 10, "airflow_run_id": "scheduled__2026-12-15T11:07:00+00:00"}
+sau vi pham facts: {"account_id": "C-1001", "display_name": "Công ty TNHH MTV Vật liệu xây dựng Lạc Hồng", "region": "Hải Phòng", "segment": "mid", "status": "paused", "credit_vnd": 1423000000, "confirmed_orders": 6, "confirmed_total_vnd": 1798000000, "open_requests": 11, "gold_version": 10}
+sau vi pham serving: 1423000000|10
+Gold/manifest giu nguyen: True
+Airflow run moi nhat: scheduled__2026-12-15T16:26:00+00:00
+Airflow task states: bronze_to_silver=success|try=1|max=2; cdc_to_bronze=success|try=1|max=2; contract_check=failed|try=1|max=2; publish=upstream_failed|try=0|max=2; silver_to_gold=upstream_failed|try=0|max=2
+quarantine contract (MinIO): [2026-12-15 16:27:05 UTC]   736B STANDARD 20261215/162705-contract-4e2be428.json
+[2026-12-15 16:27:06 UTC]   721B STANDARD 20261215/162706-contract-af4a54ac.json
+
+## 5. Sửa nguồn về giá trị hợp lệ mới (1424000000) -> DAG xanh, Gold tăng version
+da UPDATE C-1001 credit_vnd=1424000000 (<= tran mid)
+thời điểm sửa (UTC): 2026-12-15T16:27:07.958201+00:00
+  [Gold version tang sau khi sua] ok after 65s
+publication sau sua: {"gold_version": 11, "region_summary_version": 11, "published_at": "2026-12-15T16:28:08.581642+00:00", "published_epoch": 1797352088.581642, "cdc_delay_seconds": 55.861, "accounts": 240, "source_bronze_version": 12, "airflow_run_id": "scheduled__2026-12-15T16:27:00+00:00"}
+facts sau sua: {"account_id": "C-1001", "display_name": "Công ty TNHH MTV Vật liệu xây dựng Lạc Hồng", "region": "Hải Phòng", "segment": "mid", "status": "paused", "credit_vnd": 1424000000, "confirmed_orders": 6, "confirmed_total_vnd": 1798000000, "open_requests": 11, "gold_version": 11}
+serving sau sua: 1424000000|11
+Gold version tang: 10 -> 11
+Airflow run moi nhat: scheduled__2026-12-15T16:27:00+00:00
+Airflow task states: bronze_to_silver=success|try=1|max=2; cdc_to_bronze=success|try=1|max=2; contract_check=success|try=1|max=2; publish=success|try=1|max=2; silver_to_gold=success|try=1|max=2
+
+## 6. Delete khách (C-900123) cascade khoi Silver/Gold/serving
+da INSERT C-900123 + don O-900123; cho DAG dua vao Gold...
+  [facts khach test ton tai] ok after 58s
+facts truoc khi xoa: {"account_id": "C-900123", "display_name": "Cong ty TNHH Kiem Thu Xoa", "region": "Ha Noi", "segment": "sme", "status": "active", "credit_vnd": 100000000, "confirmed_orders": 1, "confirmed_total_vnd": 50000000, "open_requests": 0, "gold_version": 12}
+serving truoc khi xoa: 100000000|12
+da DELETE crm.accounts C-900123 (ON DELETE CASCADE orders)
+  [facts khach test 404] ok after 59s
+facts sau khi xoa: HTTP 404
+serving sau khi xoa: (rong)
+Airflow run moi nhat: scheduled__2026-12-15T16:29:00+00:00
+Airflow task states: bronze_to_silver=success|try=1|max=2; cdc_to_bronze=success|try=1|max=2; contract_check=success|try=1|max=2; publish=success|try=1|max=2; silver_to_gold=success|try=1|max=2
+
+## 7. Lineage OpenLineage (5 su cac kien moi nhat, co rowCount)
+COMPLETE pipeline.publish 2026-12-15T16:30:07.657468+00:00 ['serving.account_features:240']
+START pipeline.publish 2026-12-15T16:30:07.450027+00:00 []
+COMPLETE pipeline.gold 2026-12-15T16:30:06.367169+00:00 ['gold/account_facts:240', 'gold/region_summary:8']
+START pipeline.gold 2026-12-15T16:30:06.100928+00:00 []
+COMPLETE pipeline.contract 2026-12-15T16:30:05.253868+00:00 []
+START pipeline.contract 2026-12-15T16:30:05.204971+00:00 []
+COMPLETE pipeline.silver 2026-12-15T16:30:04.601696+00:00 ['silver/accounts:240', 'silver/orders:2400', 'silver/credit_requests:330']
+START pipeline.silver 2026-12-15T16:30:04.232566+00:00 []
+
+## 8. Qdrant docs: payload/min_role + lọc vai trò trong truy vấn (gọi trực tiếp mcp-knowledge)
+points= 43 min_role= {'viewer': 31, 'analyst': 10, 'admin': 2}
+
+## 9. Khôi phục credit_vnd gốc 1423000000
+da khoi phuc; cho DAG dong bo lai (khong bat buoc cho bang chung):
+  [facts tro lai gia tri goc] ok after 64s
+facts sau khoi phuc: {"account_id": "C-1001", "display_name": "Công ty TNHH MTV Vật liệu xây dựng Lạc Hồng", "region": "Hải Phòng", "segment": "mid", "status": "paused", "credit_vnd": 1423000000, "confirmed_orders": 6, "confirmed_total_vnd": 1798000000, "open_requests": 11, "gold_version": 14}
+Thời điểm kết thúc (UTC): 2026-12-15T16:31:14.754170+00:00

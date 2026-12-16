@@ -1,6 +1,7 @@
 """Chạy sau khi Platform và Data đã khởi động đầy đủ."""
 import os
 import re
+import shlex
 import subprocess
 import time
 from math import isqrt
@@ -74,8 +75,12 @@ def scalar(sql, params=()):
         return db.execute(sql, params).fetchone()[0]
 
 
+def compose_command():
+    return shlex.split(os.getenv("ACCEPTANCE_COMPOSE", "docker compose"))
+
+
 def restart():
-    subprocess.run(["docker", "compose", "restart", "agent-api"], check=True, capture_output=True)
+    subprocess.run([*compose_command(), "restart", "agent-api"], check=True, capture_output=True)
     for _ in range(30):
         try:
             api("GET", "/health")
@@ -207,6 +212,7 @@ def cases(analyst, viewer, account):
 
 
 def observability():
+    require(bool(THREADS), "Chưa có hội thoại thành công để đối chiếu trace")
     host = os.environ["LANGFUSE_PUBLIC_URL"].rstrip("/")
     auth = (os.environ["LANGFUSE_PUBLIC_KEY"], os.environ["LANGFUSE_SECRET_KEY"])
     pending = set(THREADS)
@@ -221,7 +227,7 @@ def observability():
             break
         time.sleep(1)
     require(not pending, f"Thiếu trace cho {len(pending)} session")
-    logs = subprocess.check_output(["docker", "compose", "logs", "agent-api"], stderr=subprocess.STDOUT)
+    logs = subprocess.check_output([*compose_command(), "logs", "agent-api"], stderr=subprocess.STDOUT)
 
     for name in SECRET_NAMES:
         value = os.getenv(name)

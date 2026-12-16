@@ -114,18 +114,36 @@ Tổng spend LiteLLM ghi nhận trong DB `litellm` sau toàn bộ quá trình ph
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 
 - Docker VM chỉ 8 GiB (<12 GiB yêu cầu) nên không chạy được `vllm/vllm-openai-cpu:v0.35.0` thật; đã dùng máy chủ embedding ONNX nhẹ thay thế (cùng hợp đồng OpenAI `/v1/embeddings`, alias `embed`, 384 chiều theo cho phép của `docs/SERVICES.md`), chưa đo lại chất lượng embedding so trực tiếp với vLLM.
-- Chưa có gVisor `runsc` (macOS); sandbox dùng `runc` cứng hoá, không chạy được kiểm chứng gVisor thật.
-- Ba lần `make up && make test` chạy trên cùng máy/volume đã khởi tạo, chưa xoá volume/clone mới hoàn toàn để kiểm tra lại từ zero sau khi ổn định; lần đầu tải model/`make up` còn phụ thuộc mạng (Docker Hub/HuggingFace/PyPI/Go proxy).
+- Các lượt nghiệm thu CP7 đầu tiên trên macOS dùng `runc` cứng hoá. Kiểm chứng bổ sung với `runsc` trên Ubuntu WSL2 nằm ở mục 12.
+- Ba lần `make up && make test` đạt 10/10 chạy trên cùng máy và volume đã khởi tạo. Lần kiểm bổ sung dựng stack từ checkout và volume mới, sau đó chạy Gemini đạt 10/10 và observability, thoát mã 0. Các lượt Qwen trên cùng stack đạt kiểm tra hạ tầng, nhưng chưa vượt bộ nghiệm thu đầy đủ. Xem [kết quả kiểm tra từ checkout mới](../evidence/clean-start-verification.md).
 - Bằng chứng contract 422/Gold giữ nguyên/replay/delete/republish trên **stack Docker thật** đã bổ sung tại `evidence/cp2-cp3-real-stack.txt` (sau khi hoàn thiện 3 lần test ở mục 4 và trước khi commit); các lần chạy test ở mục 4 không chứa kịch bản contract fail/delete này.
 - Bằng chứng tích hợp Gateway/Agent/A2A/sandbox/Qdrant role-filter trên stack thật nằm ở `evidence/cp4-cp5-real-stack.txt` (thu sau 3 lần test ở mục 4); nhánh task `failed` của A2A và prompt injection với tài liệu độc khác vẫn chỉ có bằng chứng cục bộ/thiết kế, chưa chạy thật thêm trong phiên này.
 - `sandbox-runner` mount `/var/run/docker.sock` theo thiết kế lab; không an toàn đa người dùng.
 - Key LLM là free-tier giới hạn 15 req/phút; các lần test cần retry khi bị 429/503; chi phí 0.2149 USD là số LiteLLM ghi nhận theo bảng giá model, nhà cung cấp có thể không thu phí thực tế ở gói free tier.
 - Cổng postgres `127.0.0.1:28110` được publish thêm ngoài bảng `docs/SERVICES.md` để test đối chiếu SQL từ host; có thể bỏ nếu chuyển test vào mạng Docker.
-- Chưa có ảnh chụp Langfuse UI (chỉ có log/API trace trong `evidence/cp6-observability.txt`); ảnh Grafana: `evidence/grafana-overview.png`.
+- Ảnh Grafana nằm ở `evidence/grafana-overview.png`. Trace phân tán thật được xuất từ API Langfuse ở `evidence/langfuse-linked-trace.json`, chỉ giữ ID, tên, loại và mốc thời gian quan sát. Chưa có ảnh giao diện Langfuse.
 
 ## 11. Đóng góp từng thành viên
 
 - **Nguyễn Lê Hải Nam (2A202603699, `namnlh` / `NguyenNam999-hash`)**: `docker-compose.yml` 4 profile, mạng/volume/mem_limit/healthcheck 22 service + one-shot, `Makefile`, `scripts/init-env.sh`, `download-models.sh`, `wait-ready.sh`, `verify.sh`, `run-tests.sh`, `provision-keys.sh`, LiteLLM config + virtual keys bootstrap, Prometheus scrape/alerts, Grafana dashboard, Langfuse/ClickHouse/Redis wiring, tích hợp Data/Agent gateway (sửa `lake.py`, `gateway.py`, `mcp_service.py`, `telemetry.py`, `agent.py`, embedding ONNX fallback), báo cáo và evidence CP1/CP6/CP7.
 - **Vũ Văn Hảo (2A202603419, `haovu1663-crypto`)**: Postgres init/schema/roles, bộ sinh dữ liệu xác định + tài liệu chính sách, Debezium/Kafka, pipeline FastAPI Bronze/Silver/contract/Gold/publish + docs/Qdrant, DAG Airflow, contract YAML, test dữ liệu cục bộ (31/31), bằng chứng CP2/CP3 cục bộ.
-- **Đồng Ngọc Phúc (2A202603399, `dnphuc04`)**: cụm Agent/Gateway (`services/agent/`): LiteLLM aliases/MCP, JWT HS256 + RBAC 2 lớp, 3 MCP server, A2A research-agent, agent-api + HITL/checkpoint/idempotency, sandbox-runner, bộ test chấp nhận 10 case, bằng chứng CP4/CP5 cục bộ.
+- **Đồng Ngọc Phúc (2A202603399, `dnphuc04`)**: cụm Agent/Gateway (`services/agent/`): LiteLLM aliases/MCP, JWT HS256 + RBAC 2 lớp, 3 MCP server, A2A research-agent, agent-api + HITL/checkpoint/idempotency, sandbox-runner, bộ test chấp nhận 10 case, bằng chứng CP4/CP5 cục bộ. Bổ sung phần nâng cao trên nhánh `feat/lab-bonus` gồm nối trace Agent API–LiteLLM bằng `traceparent`, kiểm chứng Sandbox Runner với gVisor, tích hợp profile Qwen cục bộ và chạy lại kịch bản ScrapeDown trên stack thật. Kiểm tra lại từ checkout và volume mới, sửa lỗi khởi tạo phát hiện trong quá trình tích hợp và ghi bằng chứng demo cùng lượt nghiệm thu Gemini 10/10.
 - Lịch sử git: các commit của Nam (`namnlh`, `NguyenNam999-hash`), Hảo, Phúc còn nguyên trên main/PR; thay đổi tích hợp lần này nằm trên nhánh `nam's-tasks` để review chéo trước khi merge.
+
+## 12. Hạng mục nâng cao
+
+- **Trace phân tán.** Agent API truyền W3C `traceparent`. LiteLLM v1.111.0 xuất span HTTP và span mô hình dưới span Agent trong cùng trace. Đã đối chiếu ID và quan hệ cha con từ OTLP protobuf trong môi trường kiểm tra.
+- **gVisor.** Ubuntu WSL2 chạy Docker Engine với `runsc` Systrap. Sandbox Runner báo đúng runtime và vượt qua các phép kiểm chạy Python, chặn mạng và timeout.
+- **Qwen cục bộ.** Profile `qwen` chạy `qwen2.5:1.5b` qua Ollama trên CPU. Alias `llm` của LiteLLM đã trả lời và gọi được công cụ qua mô hình này.
+- **Chaos test.** Prometheus nạp rule của repo và giám sát target thử nghiệm. Đo được 122,3 giây từ khi lệnh dừng hoàn tất đến khi cảnh báo `ScrapeDown` bật và 60,2 giây từ khi lệnh chạy lại hoàn tất đến khi cảnh báo hết. CP6 có thêm bằng chứng trên `research-agent` thật.
+
+Chi tiết phiên bản, phép đo và giới hạn của từng lần chạy nằm trong [bằng chứng bonus](../evidence/bonus-verification.md). Cách tái hiện nằm trong [hướng dẫn bonus](../docs/BONUS.md).
+
+## 13. Kịch bản demo
+
+1. Đăng nhập Agent API bằng vai analyst. Chọn một tài khoản từ `read_crm` và ghi lại hạn mức cùng `gold_version` hiện tại từ `query_gold`.
+2. Cập nhật hạn mức của tài khoản trong nguồn CRM trong phạm vi phân khúc. Chờ DAG `platform_pipeline` chạy thành công. Kiểm tra `/publication` có phiên bản mới và `/facts/{account_id}` trả hạn mức mới. Hỏi Agent về hạn mức và nguồn dữ liệu.
+3. Yêu cầu tạo đề xuất hạn mức. Quan sát `approval_required`, thử duyệt bằng viewer để nhận 403, rồi duyệt bằng analyst. Gửi lại cùng yêu cầu và đối chiếu ERP có một dòng với cùng mã yêu cầu.
+4. Mở Langfuse theo session của cuộc hội thoại. Kiểm tra span `agent-chat`, span công cụ và generation LiteLLM trong cùng trace. Khôi phục hạn mức CRM sau demo.
+
+Đã chạy demo trên stack kiểm tra ngày 16/12/2026. Gold tăng phiên bản 1 → 2 sau cập nhật CRM. Viewer nhận 403 khi duyệt, analyst duyệt thành công và ERP có đúng một dòng. Langfuse ghi trace liên kết. Sau demo đã khôi phục CRM và Gold lên phiên bản 3. [Log demo và nghiệm thu](../evidence/clean-start-verification.md)

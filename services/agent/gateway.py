@@ -44,6 +44,7 @@ async def call(user, name, args, definitions=None):
         return await request(
             "POST", os.getenv("A2A_URL", "http://research-agent:8000"),
             headers=bearer(os.environ["A2A_TOKEN"]),
+            timeout=float(os.getenv("A2A_TIMEOUT_SECONDS", "30")),
             json={"jsonrpc": "2.0", "id": str(uuid4()), "method": "message/send", "params": {
                 "message": {"kind": "message", "role": "user", "messageId": str(uuid4()),
                             "parts": [{"kind": "text", "text": args["question"]}]},

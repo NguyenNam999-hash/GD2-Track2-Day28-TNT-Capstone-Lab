@@ -18,5 +18,9 @@ Các file đã thu được trên stack Docker thật (bổ sung cùng báo cáo
 | `cp7-make-test-2.txt` | Lần 2 `make up && make test`: 10/10 PASS + observability, exit 0, timestamp UTC |
 | `cp7-make-test-3.txt` | Lần 3 `make up && make test`: 10/10 PASS + observability, exit 0, timestamp UTC |
 | `grafana-overview.png` | Ảnh dashboard `Day28 Overview` (14 panel) chụp từ Grafana thật; chưa có ảnh Langfuse UI (bằng chứng trace nằm trong `cp6-observability.txt`) |
+| `cp7-gemini-clean-check.txt` | Stack dựng từ checkout và volume mới, Gemini 10/10 ca và observability PASS, exit 0 |
+| `clean-start-verification.md` | Dựng checkout và volume mới, kiểm tra hạ tầng, kết quả nghiệm thu với Qwen và trace Langfuse |
+| `langfuse-linked-trace.json` | Trace xuất từ API Langfuse trên stack chạy lại. Span generation LiteLLM có quan hệ cha con với span Agent trong cùng trace |
+| `bonus-verification.md` | Nối trace Agent và LiteLLM, sandbox gVisor trên Ubuntu WSL2, Qwen qua alias `llm`, và thời gian phát hiện/phục hồi khi thử ScrapeDown |
 
 Ghi chú: các lần chạy thật dùng Docker Desktop ~7,65 GiB RAM (< 12 GiB yêu cầu) nên `vllm-embedding` dùng fallback ONNX nhẹ `services/embedding-server` (384 chiều, alias `embed`); đã ghi rõ trong `README.md` và `submission/REPORT.md`. Dữ liệu test (contract violation, delete `C-900123`, khôi phục `C-1001`) đã được trả về trạng thái hợp lệ; các yêu cầu tín dụng do bộ test chấp nhận tạo được giữ lại để đối chiếu như thiết kế.

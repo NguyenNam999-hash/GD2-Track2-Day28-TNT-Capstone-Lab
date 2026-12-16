@@ -1,4 +1,5 @@
 import asyncio
+import os
 import time
 from contextlib import closing
 
@@ -24,7 +25,13 @@ class Run(BaseModel):
 
 
 def runtime(client):
-    return "runsc" if "runsc" in client.info().get("Runtimes", {}) else "runc"
+    preferred = os.getenv("SANDBOX_RUNTIME", "auto")
+    available = client.info().get("Runtimes", {})
+    if preferred == "auto":
+        return "runsc" if "runsc" in available else "runc"
+    if preferred not in {"runsc", "runc"} or preferred not in available:
+        raise docker.errors.DockerException("Runtime sandbox đã chọn không khả dụng")
+    return preferred
 
 
 def execute(code):
@@ -32,9 +39,9 @@ def execute(code):
     with closing(docker.from_env(timeout=15)) as client:
         selected = runtime(client)
         container = client.containers.create(
-            IMAGE, ["python", "-I", "-B", "-c", code], runtime=selected,
+            IMAGE, ["/usr/local/bin/python", "-I", "-B", "-c", code], runtime=selected,
             network_disabled=True, network_mode="none", read_only=True, user="65534:65534",
-            cap_drop=["ALL"], security_opt=["no-new-privileges:true"], pids_limit=32,
+            cap_drop=["ALL"], security_opt=["no-new-privileges:true"], pids_limit=128 if selected == "runsc" else 32,
             mem_limit="128m", memswap_limit="128m", nano_cpus=500_000_000,
             tmpfs={"/tmp": "rw,noexec,nosuid,nodev,size=16m"}, init=True,
             log_config=docker.types.LogConfig(type="local", config={"max-size": "64k", "max-file": "1", "compress": "false"}),
@@ -82,8 +89,11 @@ def metrics():
 @app.get("/probe")
 def probe(authorization: str | None = Header(default=None)):
     check_secret(authorization, "SANDBOX_TOKEN")
-    with closing(docker.from_env(timeout=5)) as client:
-        return {"kernel": client.info()["KernelVersion"], "runtime": runtime(client)}
+    try:
+        with closing(docker.from_env(timeout=5)) as client:
+            return {"kernel": client.info()["KernelVersion"], "runtime": runtime(client)}
+    except docker.errors.DockerException as exc:
+        raise HTTPException(503, "Runtime sandbox chưa sẵn sàng") from exc
 
 
 @app.post("/run")

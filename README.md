@@ -25,6 +25,7 @@ make test
 Ghi chú:
 - `make up` tự sinh `.env` (secret ngẫu nhiên, quyền 600) từ `.env.example` nếu chưa có, tải mô hình embedding vào `./models` (tương đương `make models`) rồi `docker compose up -d --build`, sau đó chờ các service sẵn sàng bằng `scripts/wait-ready.sh` (không dùng `docker compose up --wait` vì service one-shot thoát mã 0).
 - Chạy lại `make up` trên hệ đang chạy không xoá volume/dữ liệu.
+- Dùng `make up-qwen` để khởi động bằng Qwen cục bộ. Xem [hướng dẫn và kiểm chứng các mục nâng cao](docs/BONUS.md).
 - Dừng stack, giữ volume: `make stop`. Xem trạng thái: `make status`. Xem log: `make logs`.
 - Đổi schema Postgres: init script chỉ chạy khi volume rỗng; dùng migration hoặc xoá volume có chủ đích.
 

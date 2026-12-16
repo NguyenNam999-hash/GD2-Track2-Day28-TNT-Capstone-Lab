@@ -19,8 +19,7 @@ general_settings:
 
 litellm_settings:
   drop_params: true
-  success_callback: ["prometheus", "langfuse"]
-  failure_callback: ["langfuse"]
+  callbacks: ["prometheus", "langfuse_otel"]
 
 router_settings:
   num_retries: 1

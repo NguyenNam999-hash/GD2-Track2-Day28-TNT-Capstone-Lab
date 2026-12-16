@@ -1,0 +1,61 @@
+{
+  "id": "fdf10d5a018343b3928a60b7e837979a",
+  "name": "agent-chat",
+  "timestamp": "2026-12-16T08:02:09.282Z",
+  "observations": [
+    {
+      "id": "677d6c414cac42d9",
+      "type": "SPAN",
+      "name": "agent-chat",
+      "parentObservationId": null,
+      "startTime": "2026-12-16T08:02:08.335Z",
+      "endTime": "2026-12-16T08:02:18.527Z",
+      "model": null
+    },
+    {
+      "id": "7af9e1c112441f28",
+      "type": "GENERATION",
+      "name": "chat llm",
+      "parentObservationId": "ab6dafac5ab67053",
+      "startTime": "2026-12-16T08:02:09.307Z",
+      "endTime": "2026-12-16T08:02:18.502Z",
+      "model": "llm"
+    },
+    {
+      "id": "ab6dafac5ab67053",
+      "type": "GENERATION",
+      "name": "POST /v1/chat/completions",
+      "parentObservationId": "677d6c414cac42d9",
+      "startTime": "2026-12-16T08:02:09.277Z",
+      "endTime": "2026-12-16T08:02:18.509Z",
+      "model": "llm"
+    },
+    {
+      "id": "f826578fd3e18f2e",
+      "type": "GENERATION",
+      "name": "route llm",
+      "parentObservationId": "ab6dafac5ab67053",
+      "startTime": "2026-12-16T08:02:09.296Z",
+      "endTime": "2026-12-16T08:02:09.297Z",
+      "model": "llm"
+    },
+    {
+      "id": "64c2fd1956a6e710",
+      "type": "SPAN",
+      "name": "auth /v1/chat/completions",
+      "parentObservationId": "ab6dafac5ab67053",
+      "startTime": "2026-12-16T08:02:09.278Z",
+      "endTime": "2026-12-16T08:02:09.290Z",
+      "model": null
+    },
+    {
+      "id": "bd26360904a70dd4",
+      "type": "SPAN",
+      "name": "postgres.select LiteLLM_ModelAccessGroupBudgetTable",
+      "parentObservationId": "64c2fd1956a6e710",
+      "startTime": "2026-12-16T08:02:09.282Z",
+      "endTime": "2026-12-16T08:02:09.285Z",
+      "model": null
+    }
+  ]
+}

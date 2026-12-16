@@ -11,7 +11,7 @@ export COMPOSE_PROFILES="${COMPOSE_PROFILES:-core,data,agents,observability}"
 if [[ -f .env ]]; then
   set -a
   # shellcheck disable=SC1091
-  source .env
+  source <(sed 's/\r$//' .env)
   set +a
 fi
 
@@ -41,28 +41,10 @@ wait_http "http://127.0.0.1:28112/health"
 wait_http "http://127.0.0.1:28113/health"
 wait_http "http://127.0.0.1:28114/health"
 
-key_value() {
-  local file="$1"
-  grep -E '^LITELLM_VIRTUAL_KEY=' "$file" 2>/dev/null | head -n 1 | cut -d= -f2- || true
-}
-
-valid_key() {
-  local key="$1"
-  [[ -n "$key" ]] || return 1
-  curl -fsS --max-time 5 -H "Authorization: Bearer $key" "$LITELLM_URL_LOCAL/v1/models" >/dev/null 2>&1
-}
-
 created=0
 for svc in agent-api research-agent mcp-knowledge pipeline; do
-  out="$KEY_DIR/$svc.env"
-  if [[ -f "$out" ]] && valid_key "$(key_value "$out")"; then
-    echo "key ok: $svc"
-    continue
-  fi
-  rm -f "$out"
-  echo "provision key: $svc"
   attempt=0
-  until "${COMPOSE_CMD[@]}" --profile tools run --rm --no-deps init-keys "$svc" "/keys/$svc.env"; do
+  until output="$(MSYS2_ARG_CONV_EXCL=/keys/ "${COMPOSE_CMD[@]}" --profile tools run --rm --no-deps init-keys "$svc" "/keys/$svc.env")"; do
     attempt=$((attempt + 1))
     if (( attempt >= 5 )); then
       echo "FAILED to provision key for $svc" >&2
@@ -70,8 +52,10 @@ for svc in agent-api research-agent mcp-knowledge pipeline; do
     fi
     sleep 5
   done
-  chmod 600 "$out"
-  created=1
+  printf '%s\n' "$output"
+  if grep -qFx "key changed: $svc" <<< "$output"; then
+    created=1
+  fi
 done
 
 if (( created == 1 )); then

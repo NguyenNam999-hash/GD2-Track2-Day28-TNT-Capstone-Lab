@@ -8,7 +8,7 @@ ENV_FILE="${ENV_FILE:-$ROOT_DIR/.env}"
 EXAMPLE_FILE="$ROOT_DIR/.env.example"
 
 if [[ ! -f "$ENV_FILE" ]]; then
-  cp "$EXAMPLE_FILE" "$ENV_FILE"
+  sed 's/\r$//' "$EXAMPLE_FILE" > "$ENV_FILE"
 fi
 
 generate_secret() {
@@ -36,8 +36,8 @@ while IFS='=' read -r key value; do
   # LLM_* thuộc .llm.env, không sinh vào .env.
   [[ "$key" == LLM_* ]] && continue
 
-  example_value="$(grep -E "^${key}=" "$EXAMPLE_FILE" | head -n 1 | cut -d= -f2- || true)"
-  current="$(grep -E "^${key}=" "$ENV_FILE" | head -n 1 | cut -d= -f2- || true)"
+  example_value="$(grep -E "^${key}=" "$EXAMPLE_FILE" | head -n 1 | cut -d= -f2- | sed 's/\r$//' || true)"
+  current="$(grep -E "^${key}=" "$ENV_FILE" | head -n 1 | cut -d= -f2- | sed 's/\r$//' || true)"
   if [[ -z "$current" ]]; then
     if [[ -n "$example_value" ]]; then
       secret="$example_value"
@@ -52,15 +52,15 @@ while IFS='=' read -r key value; do
       printf '%s=%s\n' "$key" "$secret" >> "$ENV_FILE"
     fi
   fi
-done < "$EXAMPLE_FILE"
+done < <(sed 's/\r$//' "$EXAMPLE_FILE")
 
 chmod 600 "$ENV_FILE"
 
 # Prometheus đọc token pipeline và api-key Qdrant từ file (không nhúng bí mật vào cấu hình).
 mkdir -p "$ROOT_DIR/.work/keys"
-PIPELINE_TOKEN_VALUE="$(grep -E '^PIPELINE_TOKEN=' "$ENV_FILE" | head -n 1 | cut -d= -f2-)"
-QDRANT_KEY_VALUE="$(grep -E '^QDRANT_API_KEY=' "$ENV_FILE" | head -n 1 | cut -d= -f2-)"
-LITELLM_MASTER_KEY_VALUE="$(grep -E '^LITELLM_MASTER_KEY=' "$ENV_FILE" | head -n 1 | cut -d= -f2-)"
+PIPELINE_TOKEN_VALUE="$(grep -E '^PIPELINE_TOKEN=' "$ENV_FILE" | head -n 1 | cut -d= -f2- | sed 's/\r$//')"
+QDRANT_KEY_VALUE="$(grep -E '^QDRANT_API_KEY=' "$ENV_FILE" | head -n 1 | cut -d= -f2- | sed 's/\r$//')"
+LITELLM_MASTER_KEY_VALUE="$(grep -E '^LITELLM_MASTER_KEY=' "$ENV_FILE" | head -n 1 | cut -d= -f2- | sed 's/\r$//')"
 umask 077
 printf '%s' "$PIPELINE_TOKEN_VALUE" > "$ROOT_DIR/.work/pipeline-token"
 printf '%s' "$QDRANT_KEY_VALUE" > "$ROOT_DIR/.work/qdrant-api-key"

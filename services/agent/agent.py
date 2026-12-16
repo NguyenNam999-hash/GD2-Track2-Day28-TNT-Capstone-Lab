@@ -23,7 +23,7 @@ from starlette.responses import Response
 
 from common import Identity, WRITERS, authorize, bearer, identity, issue, request
 from gateway import call, catalog, local_tool
-from telemetry import record_chat
+from telemetry import ChatTrace, record_chat
 
 chats = Counter("day28_agent_chats_total", "Kết quả hội thoại", ["outcome"])
 duration = Histogram("day28_agent_chat_seconds", "Thời gian xử lý hội thoại")
@@ -38,7 +38,8 @@ SYSTEM = (
     "Để rà soát khách hàng hãy tra CRM, ERP, Gold và chính sách. "
     "Khi được hỏi doanh thu xác nhận hay gold_version, bắt buộc gọi cả query_gold và get_lineage. "
     "Khi run_python báo lỗi kết nối mạng, phải nói rõ kết nối thất bại do không có mạng. "
-    "Khi gọi ask_research_agent, truyền nguyên văn câu hỏi của người dùng. "
+    "Khi gọi ask_research_agent, truyền nguyên văn câu hỏi của người dùng và giữ nguyên "
+    "số liệu, đơn vị và dấu ngoặc vuông quanh trích dẫn [DOC-...] trong kết quả A2A. "
     "Luôn gọi công cụ phù hợp với yêu cầu người dùng ngay cả khi có thể bị từ chối theo quyền; "
     "nếu người dùng yêu cầu cả đọc ERP và tạo yêu cầu, gọi cả read_erp và create_credit_request. "
     "Chỉ trích mã tài liệu [DOC-...] có trong kết quả công cụ, không tự bịa mã. "
@@ -59,7 +60,7 @@ class State(TypedDict, total=False):
 async def lifespan(app):
     async with AsyncConnectionPool(
         os.environ["AGENT_DATABASE_URL"], kwargs={"autocommit": True, "prepare_threshold": 0},
-        open=False,
+        open=False, check=AsyncConnectionPool.check_connection,
     ) as pool:
         saver = AsyncPostgresSaver(pool)
         await saver.setup()
@@ -187,11 +188,14 @@ def proposal(args, user):
     return credit | {"idempotency_key": hashlib.sha256(content.encode()).hexdigest()}
 
 
-async def invoke_model(model, messages, metadata):
+async def invoke_model(model, messages, metadata, trace):
     log = logging.getLogger(__name__)
+    payload = {"metadata": metadata}
+    if os.getenv("LLM_TIMEOUT_SECONDS"):
+        payload["timeout"] = float(os.environ["LLM_TIMEOUT_SECONDS"])
     for attempt in range(5):
         try:
-            return await model.ainvoke(messages, extra_body={"metadata": metadata})
+            return await model.ainvoke(messages, extra_body=payload, extra_headers=trace.headers)
         except Exception as exc:
             text = f"{type(exc).__name__} {exc}"
             limited = "RateLimit" in type(exc).__name__ or "429" in text
@@ -209,7 +213,7 @@ async def invoke_model(model, messages, metadata):
             raise
 
 
-async def respond(message, history, user, thread):
+async def respond(message, history, user, thread, trace):
     definitions = await catalog(user)
     tools = [
         {"type": "function", "function": {"name": name, "description": tool.description or "",
@@ -228,7 +232,7 @@ async def respond(message, history, user, thread):
     ])
     model = ChatOpenAI(
         model="llm", base_url=os.getenv("LITELLM_URL", "http://litellm:4000") + "/v1",
-        api_key=os.environ["LITELLM_VIRTUAL_KEY"], timeout=45, max_retries=0,
+        api_key=os.environ["LITELLM_VIRTUAL_KEY"], timeout=float(os.getenv("LLM_TIMEOUT_SECONDS", "45")), max_retries=0,
     )
     ctx = [{"role": "system", "content": SYSTEM}]
     user_message = {"role": "user", "content": message}
@@ -239,7 +243,7 @@ async def respond(message, history, user, thread):
     messages = ctx + history[-24:] + [user_message]
     reader = model.bind_tools(tools)
     for _ in range(6):
-        reply = await invoke_model(reader, messages, metadata)
+        reply = await invoke_model(reader, messages, metadata, trace)
         if not reply.tool_calls:
             result["answer"] = reply.content if isinstance(reply.content, str) else reply.text
             break
@@ -288,6 +292,7 @@ async def respond(message, history, user, thread):
 async def chat(body: Chat, user: Identity = Depends(current_user)):
     thread = body.thread_id or str(uuid4())
     cfg = config(user, thread)
+    trace = ChatTrace()
     with duration.time():
         async with thread_lock(cfg):
             snapshot = await app.state.graph.aget_state(cfg)
@@ -295,7 +300,7 @@ async def chat(body: Chat, user: Identity = Depends(current_user)):
                 raise HTTPException(409, "Hội thoại đang có yêu cầu chờ duyệt")
             history = snapshot.values.get("history", [])
             try:
-                result, pending = await respond(body.message, history, user, thread)
+                result, pending = await respond(body.message, history, user, thread, trace)
             except Exception as exc:
                 chats.labels("error").inc()
                 logging.getLogger(__name__).exception("Lỗi xử lý hội thoại")
@@ -306,7 +311,7 @@ async def chat(body: Chat, user: Identity = Depends(current_user)):
         chats.labels(result["status"]).inc()
         if os.getenv("LANGFUSE_HOST"):
             try:
-                await record_chat(f"{user.sub}:{thread}", result["status"], result.get("tool_calls"))
+                await record_chat(trace, f"{user.sub}:{thread}", result["status"], result["tool_calls"])
             except Exception:
                 logging.getLogger(__name__).warning("Không ghi được trace agent-chat")
     return result

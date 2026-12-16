@@ -6,3 +6,5 @@
 *.py text eol=lf
 *.json text eol=lf
 Dockerfile text eol=lf
+.env.example text eol=lf
+.llm.env.example text eol=lf
